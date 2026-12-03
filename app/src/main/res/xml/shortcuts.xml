@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="call_jarvis"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:shortcutShortLabel="@string/call_jarvis_short"
+        android:shortcutLongLabel="@string/call_jarvis_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.sohail.ultron"
+            android:targetClass="com.sohail.ultron.CallJarvisActivity" />
+    </shortcut>
+</shortcuts>

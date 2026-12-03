@@ -1,0 +1,72 @@
+name: Build Ultron APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Add the offline wake-word model (Vosk small English)
+        run: |
+          curl -fsSL -o /tmp/model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          unzip -q /tmp/model.zip -d /tmp/model
+          rm -rf app/src/main/assets/vosk-model
+          mkdir -p app/src/main/assets
+          mv /tmp/model/vosk-model-small-en-us-0.15 app/src/main/assets/vosk-model
+          rm -f app/src/main/assets/vosk-model/README
+          # voice-print model for "only my voice"
+          curl -fsSL -o /tmp/spk.zip https://alphacephei.com/vosk/models/vosk-model-spk-0.4.zip
+          unzip -q /tmp/spk.zip -d /tmp/spk
+          rm -rf app/src/main/assets/vosk-spk
+          mv /tmp/spk/vosk-model-spk-0.4 app/src/main/assets/vosk-spk
+          du -sh app/src/main/assets/vosk-spk
+          du -sh app/src/main/assets/vosk-model
+
+      - name: Check if the wake word "ultron" is in the Vosk vocabulary
+        run: |
+          W=$(find app/src/main/assets/vosk-model -name words.txt | head -1)
+          echo "vocabulary file: ${W:-none}"
+          for w in ultron ultra altron alton ulta hey okay; do
+            if [ -n "$W" ] && grep -qiw "^$w" "$W"; then echo "IN-VOCAB: $w"; else echo "MISSING: $w"; fi
+          done
+
+      - name: Add the hand-tracking model (Haath mode)
+        run: |
+          curl -fsSL -o app/src/main/assets/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+          ls -la app/src/main/assets/hand_landmarker.task
+
+      - name: Build the Ultron APK (Claude)
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true # storage quota can be full; the release below is what the phone downloads
+        with:
+          retention-days: 1
+          name: ultron-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK as a release (easy download from a phone)
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ultron.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ultron.apk --title "Ultron APK" --notes "ultron.apk = Ultron (Claude API key). Installs next to Jarvis; do not run both at the same time." --target "${{ github.sha }}"

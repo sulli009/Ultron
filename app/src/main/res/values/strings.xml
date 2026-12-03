@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_description">Lets Ultron read the screen and tap, type and scroll when you ask it to.</string>
+    <string name="call_jarvis_short">Call Ultron</string>
+    <string name="call_jarvis_long">Call Ultron for one command</string>
+    <string name="widget_desc">Tap to talk to Ultron</string>
+</resources>
