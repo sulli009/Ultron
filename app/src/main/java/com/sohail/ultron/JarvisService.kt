@@ -622,12 +622,23 @@ class JarvisService : Service() {
                     (if (!onCall && Voice.urduVoice) VOICE_URDU else "") +
                     (if (live) "\n[Live voice conversation: the mic opens again after you speak, so talk naturally like a friend and you may ask a follow-up question.]" else "")
                 Media.begin()
+                // Saathi's instant commands first (torch, call, alarm, schedule...): only when the code is fully sure.
+                val fast = if (!heard.startsWith(CALL_MARK) && !onCall) FastCommands.tryRun(applicationContext, heard, t, Voice.urduVoice) else null
                 var reply = try {
-                    client.ask(ask, t, typed)
+                    when {
+                        fast != null -> fast
+                        // No internet at all: don't wait for Claude, the offline brain answers at once.
+                        OfflineBrain.noInternet(applicationContext) && OfflineBrain.ready(applicationContext) ->
+                            OfflineBrain.answer(applicationContext, heard, t, Voice.urduVoice) ?: client.ask(ask, t, typed)
+                        else -> client.ask(ask, t, typed)
+                    }
                 } catch (e: InterruptedException) {
                     throw e
                 } catch (e: Exception) {
                     client.reset()
+                    // Claude gave no answer (no internet / busy): Saathi's offline brain answers instead of "busy".
+                    val offline = if (OfflineBrain.shouldTake(e)) OfflineBrain.answer(applicationContext, heard, t, Voice.urduVoice) else null
+                    if (offline != null) offline else {
                     val msg = friendly(e)
                     lastReply = msg
                     ChatLog.add(applicationContext, "jarvis", msg)
@@ -636,6 +647,7 @@ class JarvisService : Service() {
                     v.speakAndWait(msg)
                     if (endless && liveOn) { heard = hear(v, 15); turns++; continue }
                     break
+                    }
                 }
                 if (reply.trim() == "..." && !typed) {
                     // the brain says this wasn't meant for Ultron (the user talking to someone else): stay quiet

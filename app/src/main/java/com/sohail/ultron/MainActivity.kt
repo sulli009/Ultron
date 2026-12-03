@@ -266,6 +266,7 @@ class MainActivity : Activity() {
     private var textClient: ClaudeClient? = null
     private var textKey = ""
     private var textBusy = false
+    private var offlineStatus: TextView? = null
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -644,6 +645,28 @@ class MainActivity : Activity() {
         settings.addView(small(if (BuildConfig.FREE) "Brain: chosen automatically (newest free Gemini Flash, then Groq)" else "Brain: claude-haiku-5-5 = fast, claude-sonnet-5-5 = smarter but slower"), spaced(top = 14))
         modelField = field { setText(Prefs.model(this@MainActivity)) }
         settings.addView(modelField, spaced(top = 6))
+
+        // Saathi's offline brain: answers when there is no internet or Claude gives no answer.
+        settings.addView(sectionTitle("Offline dimagh (Saathi AI)"), spaced(top = 18))
+        settings.addView(small("Internet na ho ya Claude jawab na de to ye phone ke andar chalne wala AI jawab deta hai. Model APK mein nahi hai: ek dafa download karein (~1.6 GB, WiFi behtar) ya Saathi wali .task file chunein."), spaced(top = 4))
+        val offStat = small(OfflineModel.status(this))
+        offlineStatus = offStat
+        settings.addView(offStat, spaced(top = 6))
+        settings.addView(primary("⬇  Offline AI download karein (~1.6 GB)") {
+            toast(OfflineModel.download(this@MainActivity))
+            offlineStatus?.postDelayed({ offlineStatus?.text = OfflineModel.status(this@MainActivity) }, 1500)
+        }, spaced(top = 8))
+        settings.addView(Button(this).apply {
+            text = "📁  Model file chunein (.task)"
+            isAllCaps = false
+            setTextColor(ink)
+            background = shape(surfaceLight, 14, line)
+            stateListAnimator = null
+            setOnClickListener {
+                val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                try { startActivityForResult(i, 80) } catch (_: Exception) { toast("No file picker found") }
+            }
+        }, spaced(top = 8))
 
         settings.addView(switchRow("Confirm before calls/SMS", Prefs.confirmCallsSms(this)) { confirmSwitch = it }, spaced(top = 16))
         settings.addView(switchRow("Live chat (keeps listening after each answer)", Prefs.liveChat(this)) { liveSwitch = it }, spaced(top = 14))
@@ -1158,6 +1181,17 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 80 && resultCode == RESULT_OK) {
+            val uri = data?.data
+            if (uri != null) {
+                val appCtx = applicationContext
+                offlineStatus?.text = "Offline AI: copy ho raha hai… 0%"
+                Thread {
+                    val r = OfflineModel.import(appCtx, uri) { p -> runOnUiThread { offlineStatus?.text = "Offline AI: copy ho raha hai… $p%" } }
+                    runOnUiThread { toast(r.take(140)); offlineStatus?.text = OfflineModel.status(appCtx) }
+                }.start()
+            }
+        }
         if (requestCode == 79 && resultCode == RESULT_OK) {
             val uri = data?.data
             if (uri != null) {
@@ -1452,10 +1486,19 @@ class MainActivity : Activity() {
                 // Keep the conversation going (answers to Ultron's own questions), fresh after 15 min or when long.
                 textClient!!.freshen()
                 Media.begin()
-                textClient!!.ask(askText, textTools!!, true, block)
+                // Saathi's instant commands first (only when the code is fully sure), then Claude.
+                val fast = if (block == null && quote == null) FastCommands.tryRun(appCtx, cmd, textTools!!, false) else null
+                when {
+                    fast != null -> fast
+                    block == null && OfflineBrain.noInternet(appCtx) && OfflineBrain.ready(appCtx) ->
+                        OfflineBrain.answer(appCtx, cmd, textTools!!, false) ?: textClient!!.ask(askText, textTools!!, true, block)
+                    else -> textClient!!.ask(askText, textTools!!, true, block)
+                }
             } catch (e: Exception) {
                 textClient?.reset()
-                if (BuildConfig.FREE) FreeBrain.friendly(e.message ?: "") else "Error: ${e.message}"
+                // No internet / Claude busy: Saathi's offline brain answers instead.
+                val offline = if (block == null && OfflineBrain.shouldTake(e) && textTools != null) OfflineBrain.answer(appCtx, cmd, textTools!!, false) else null
+                offline ?: if (BuildConfig.FREE) FreeBrain.friendly(e.message ?: "") else "Error: ${e.message}"
             }
             // Never leave the user with no answer at all.
             val reply = raw.trim().let { r ->

@@ -11,8 +11,8 @@ android {
         applicationId = "com.sohail.ultron"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         // Ultron = paid only (Claude API). FREE stays false so the old free-brain code paths never run.
         buildConfigField("boolean", "FREE", "false")
         manifestPlaceholders["appLabel"] = "Ultron"
@@ -62,4 +62,6 @@ dependencies {
     implementation("androidx.media3:media3-common:1.4.1")
     // Haath mode: hand tracking from the front camera (model downloaded at build time)
     implementation("com.google.mediapipe:tasks-vision:0.10.14")
+    // Saathi's offline brain: small AI model on the phone (model file downloaded separately, not in the APK)
+    implementation("com.google.mediapipe:tasks-genai:0.10.27")
 }

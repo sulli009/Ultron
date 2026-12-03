@@ -87,6 +87,34 @@ object ContactMatch {
         return if (ties.size == 1 || top.score >= 1.0) Result(top, emptyList()) else Result(null, ties.take(5))
     }
 
+    /**
+     * For instant (no-AI) commands only: the one contact that fits almost perfectly (score 0.9+), with no other
+     * contact anywhere close (every other name at least 0.3 lower). Anything less sure returns null -> Claude decides.
+     */
+    fun sure(c: Context, who: String): Hit? {
+        val q = who.trim()
+        if (q.isEmpty() || key(q).isEmpty() || c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+        val best = HashMap<String, Hit>()
+        c.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            null, null, null
+        )?.use {
+            while (it.moveToNext()) {
+                val name = it.getString(0) ?: continue
+                val num = it.getString(1) ?: continue
+                val s = score(q, name)
+                if (s > 0.0 && (best[name]?.score ?: -1.0) < s) best[name] = Hit(name, num, s)
+            }
+        }
+        val sorted = best.values.sortedByDescending { it.score }
+        val top = sorted.firstOrNull() ?: return null
+        if (top.score < 0.9) return null
+        val second = sorted.getOrNull(1)
+        if (second != null && second.score > top.score - 0.3) return null
+        return top
+    }
+
     /** Message for the brain when several contacts fit. */
     fun askWhich(who: String, r: Result): String =
         "Several contacts match '$who': ${r.ties.joinToString(", ") { it.name }}. Nothing was sent. Ask the user which one " +
