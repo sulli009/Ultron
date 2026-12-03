@@ -42,14 +42,17 @@ jobs:
           du -sh app/src/main/assets/vosk-spk
           du -sh app/src/main/assets/vosk-model
 
-      - name: Check if the wake word "ultron" is in the Vosk vocabulary
+      - name: Check which wake words the Vosk model knows
+        continue-on-error: true
         run: |
-          W=$(find app/src/main/assets/vosk-model -name words.txt | head -1)
-          echo "vocabulary file: ${W:-none}"
-          for w in ultron ultra altron alton ulta hey okay; do
-            if [ -n "$W" ] && grep -qiw "^$w" "$W"; then echo "IN-VOCAB: $w"; else echo "MISSING: $w"; fi
-          done
-
+          pip install -q vosk
+          python3 - <<'PY'
+          import vosk
+          m = vosk.Model("app/src/main/assets/vosk-model")
+          for w in ["ultron","ultra","on","tron","altron","alton","all","hey","jarvis"]:
+              print("TEST", w, flush=True)
+              vosk.KaldiRecognizer(m, 16000, '["%s", "[unk]"]' % w)
+          PY
       - name: Add the hand-tracking model (Haath mode)
         run: |
           curl -fsSL -o app/src/main/assets/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
