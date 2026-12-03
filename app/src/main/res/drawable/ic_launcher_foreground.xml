@@ -16,6 +16,7 @@
             </gradient>
         </aapt:attr>
     </path>
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8" android:translateY="1.5">
     <!-- metal "U" shield with sharp, cut corners -->
     <path android:pathData="M30,27 L40,27 L40,59 L54,69 L68,59 L68,27 L78,27 L78,64 L54,81 L30,64 Z"
         android:strokeColor="#FF1A1C20" android:strokeWidth="0.8" android:strokeLineJoin="miter">
@@ -45,4 +46,5 @@
             </gradient>
         </aapt:attr>
     </path>
+    </group>
 </vector>
