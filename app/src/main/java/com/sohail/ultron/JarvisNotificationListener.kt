@@ -24,7 +24,7 @@ class JarvisNotificationListener : NotificationListenerService() {
 
     private val seen = java.util.LinkedHashMap<String, Long>()
 
-    // Texts Jarvis sent in the last 15 minutes, so their echo in the notification is ignored.
+    // Texts Ultron sent in the last 15 minutes, so their echo in the notification is ignored.
     private val sentRecently = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun norm(t: String) = t.replace(Regex("\\s+"), " ").trim().lowercase()
@@ -81,7 +81,7 @@ class JarvisNotificationListener : NotificationListenerService() {
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: return
         if (title == "WhatsApp") return // "Checking for new messages" and similar noise
-        // After Jarvis (or you) replies from the notification, WhatsApp shows that reply in the notification.
+        // After Ultron (or you) replies from the notification, WhatsApp shows that reply in the notification.
         // It's our own message, not a new one from the customer: never react to it.
         if (isOwnMessage(extras, text)) return
         NotificationStore.add("$title: $text")
@@ -100,7 +100,7 @@ class JarvisNotificationListener : NotificationListenerService() {
         }
         if (!voiceNote && !Urgent.matches(text)) exec.execute { Watch.onWhatsApp(ctx, title, text) }
         if (!voiceNote && !isGroup) MissedSchedules.incoming(ctx, title, text)
-        // Every message is saved quietly in Jarvis's Chat; it is only read OUT LOUD if the user turned that on.
+        // Every message is saved quietly in Ultron's Chat; it is only read OUT LOUD if the user turned that on.
         if (!voiceNote && repliedTo.add("announce:$key")) {
             val speak = Prefs.monitorEnabled(ctx) && Vip.allowed(ctx, title)
             exec.execute { if (speak) announce(title, text) else ChatLog.add(ctx, "jarvis", "WhatsApp — $title: $text") }
@@ -267,7 +267,7 @@ class JarvisNotificationListener : NotificationListenerService() {
     private fun isMediaOnly(text: String): Boolean =
         Regex("(?i)^\\s*(📷|🎥|📹|🖼|🎵|📍|👤)?\\s*(photo|image|video|sticker|gif|audio|location|contact)?\\s*$").matches(text.trim())
 
-    /** The user has this person's WhatsApp chat open right now: he is handling it himself, Jarvis stays out. */
+    /** The user has this person's WhatsApp chat open right now: he is handling it himself, Ultron stays out. */
     private fun ownerInChat(sender: String): Boolean = try {
         val root = JarvisAccessibilityService.instance?.rootInActiveWindow
         if (root == null || !(root.packageName?.toString() ?: "").startsWith("com.whatsapp")) false
@@ -315,7 +315,7 @@ class JarvisNotificationListener : NotificationListenerService() {
 
     /**
      * Someone asked for a car schedule on WhatsApp. Read the request (with no tools, so the message cannot
-     * make Jarvis do anything else). If the variant, down payment or tenor is missing, reply asking for it
+     * make Ultron do anything else). If the variant, down payment or tenor is missing, reply asking for it
      * with the options; once everything is known, build the schedule picture and send it to that chat.
      */
     private fun autoSchedule(sender: String, text: String, n: Notification) {
@@ -588,7 +588,7 @@ class JarvisNotificationListener : NotificationListenerService() {
                 // After that: stop and tell Sohail to handle this chat himself.
                 val asks = known.optInt("asks", 0)
                 if (asks >= 2) {
-                    ChatLog.add(ctx, "jarvis", "⚠️ $sender ka schedule: jawab samajh nahi aaya, Jarvis ne poochna band kar diya. Aap khud dekh lein.")
+                    ChatLog.add(ctx, "jarvis", "⚠️ $sender ka schedule: jawab samajh nahi aaya, Ultron ne poochna band kar diya. Aap khud dekh lein.")
                     pending.remove(sender)
                     return
                 }
@@ -924,7 +924,7 @@ class JarvisNotificationListener : NotificationListenerService() {
             RemoteInput.addResultsToIntent(remoteInputs, fillIn, bundle)
             markSent(reply)
             replyAction.actionIntent.send(ctx, 0, fillIn)
-            NotificationStore.add("Jarvis (auto-reply to $title): $reply")
+            NotificationStore.add("Ultron (auto-reply to $title): $reply")
         } catch (_: Exception) {
         }
     }

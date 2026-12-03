@@ -30,10 +30,10 @@ import java.util.Locale
 import kotlin.math.sqrt
 
 /**
- * Jarvis phones someone for the boss:
- *  - "say": tells them a message in Jarvis's voice ("ye automatic call hai, boss ne kaha hai ke...")
+ * Ultron phones someone for the boss:
+ *  - "say": tells them a message in Ultron's voice ("ye automatic call hai, boss ne kaha hai ke...")
  *  - "callback": calls back a missed caller and asks what they wanted
- * The other person's answer is recorded (speakerphone + mic), saved in Downloads/Jarvis/Calls,
+ * The other person's answer is recorded (speakerphone + mic), saved in Downloads/Ultron/Calls,
  * written out as text, and told to the boss.
  */
 object AutoCall {
@@ -124,7 +124,7 @@ object AutoCall {
         }
         if (target == null) target = resolve(c, who) ?: return "No phone number found for \"$who\"."
         val msg = a.optString("message").trim()
-        if (mode == "say" && msg.isBlank()) return "What should Jarvis say on the call?"
+        if (mode == "say" && msg.isBlank()) return "What should Ultron say on the call?"
         val at = when {
             a.optString("in_minutes").isNotBlank() ->
                 System.currentTimeMillis() + ((a.optString("in_minutes").filter { it.isDigit() || it == '.' }.toDoubleOrNull() ?: 0.0) * 60_000).toLong()
@@ -139,10 +139,10 @@ object AutoCall {
         save(c, items)
         arm(c, id, at)
         val whenTxt = if (at - System.currentTimeMillis() < 60_000) "right now" else "at ${fmt(at)}"
-        return "Jarvis will phone ${target.first} $whenTxt " +
+        return "Ultron will phone ${target.first} $whenTxt " +
             (if (mode == "say") "and tell them: $msg" else "to call back and ask what they wanted") +
             ". Their answer will be recorded and told to the user. (#$id) " +
-            "Note: the phone must be on, Jarvis running, and it works best with the phone unlocked."
+            "Note: the phone must be on, Ultron running, and it works best with the phone unlocked."
     }
 
     private fun fmt(t: Long) = SimpleDateFormat("EEE h:mm a", Locale.US).format(Date(t))
@@ -350,7 +350,7 @@ object AutoCall {
         val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
         val safe = name.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifBlank { "call" }
         val dirs = listOf(
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Jarvis/Calls"),
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Ultron/Calls"),
             File(c.getExternalFilesDir(null), "Calls")
         )
         for (d in dirs) {
@@ -365,7 +365,7 @@ object AutoCall {
     }
 
     /**
-     * Places the call and talks. Runs on Jarvis's own thread (blocks up to ~3 minutes).
+     * Places the call and talks. Runs on Ultron's own thread (blocks up to ~3 minutes).
      * Returns a short report for the boss.
      */
     @SuppressLint("MissingPermission")
@@ -424,12 +424,12 @@ object AutoCall {
         val intro = if (job.optString("mode") == "callback") {
             if (urdu) "السلام علیکم، یہ جاروس کی آٹومیٹک کال ہے۔ آپ نے $bossUr کو کال کی تھی، انہوں نے مجھے آپ کو کال بیک کرنے کا کہا تھا۔ " +
                 "آپ مجھے بتا دیں آپ نے کیا بات کرنی تھی، میں ان تک پہنچا دوں گا۔ جی، بولیے۔"
-            else "Assalam o alaikum, ye Jarvis ki automatic call hai. Aap ne $bossRo ko call ki thi, unhon ne mujhe aap ko call back " +
+            else "Assalam o alaikum, ye Ultron ki automatic call hai. Aap ne $bossRo ko call ki thi, unhon ne mujhe aap ko call back " +
                 "karne ka kaha tha. Aap mujhe bata dein aap ne kya baat karni thi, main un tak pohcha dunga. Ji, boliye."
         } else {
             if (urdu) "السلام علیکم، یہ جاروس کی آٹومیٹک کال ہے۔ مجھے $bossUr نے آپ کو یہ بتانے کا کہا ہے: $msg۔ " +
                 "اگر آپ ان کے لیے کوئی جواب دینا چاہیں تو ابھی بول دیں، میں ریکارڈ کر کے ان تک پہنچا دوں گا۔"
-            else "Assalam o alaikum, ye Jarvis ki automatic call hai. Mujhe $bossRo ne aap ko ye batane ka kaha hai: $msg. " +
+            else "Assalam o alaikum, ye Ultron ki automatic call hai. Mujhe $bossRo ne aap ko ye batane ka kaha hai: $msg. " +
                 "Agar aap un ke liye koi jawab dena chahein to abhi bol dein, main record kar ke un tak pohcha dunga."
         }
         v.speakAndWait(intro)
@@ -453,19 +453,19 @@ object AutoCall {
             c, name,
             (if (job.optString("mode") == "say") "$name ko message suna diya. Unhon ne kaha: " else "$name ne bataya: ") +
                 text.ifBlank { "(awaaz record ho gayi, lekin likh nahi saka)" } +
-                "\nRecording: Downloads/Jarvis/Calls/${file.name}",
+                "\nRecording: Downloads/Ultron/Calls/${file.name}",
             file
         )
     }
 
     private fun report(c: Context, name: String, text: String, file: File? = null): String {
         ChatLog.add(c, "jarvis", "📞 Auto call — $text")
-        Daily.notify(c, "Jarvis call: $name", text + (if (file != null) "" else ""))
+        Daily.notify(c, "Ultron call: $name", text + (if (file != null) "" else ""))
         return text
     }
 }
 
-/** Alarm for a scheduled automatic call: hands it to Jarvis (which owns the mic and the voice). */
+/** Alarm for a scheduled automatic call: hands it to Ultron (which owns the mic and the voice). */
 class AutoCallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getIntExtra("id", 0)
@@ -473,7 +473,7 @@ class AutoCallReceiver : BroadcastReceiver() {
         try {
             context.startForegroundService(i)
         } catch (_: Exception) {
-            Daily.notify(context, "Jarvis call missed", "Jarvis was off, so the automatic call #$id could not be made. Start Jarvis and ask again.")
+            Daily.notify(context, "Ultron call missed", "Ultron was off, so the automatic call #$id could not be made. Start Ultron and ask again.")
         }
     }
 }

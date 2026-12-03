@@ -23,7 +23,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * "Jarvis, dekho samne kya hai": takes a photo with the phone camera (no shutter tap needed) and asks the
+ * "Ultron, dekho samne kya hai": takes a photo with the phone camera (no shutter tap needed) and asks the
  * free Gemini key what is in it. The photo is taken by an invisible screen (CameraShotActivity), because
  * Android only lets an app on screen use the camera.
  */
@@ -38,10 +38,10 @@ object CameraLook {
 
     fun tool(ctx: Context, question: String, camera: String): String {
         if (ctx.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            return "Camera permission is off. Ask the user to open Jarvis → Settings → Permissions & setup → Camera."
+            return "Camera permission is off. Ask the user to open Ultron → Settings → Permissions & setup → Camera."
         }
         val key = Prefs.geminiKey(ctx).ifBlank { if (BuildConfig.FREE) Prefs.claudeKey(ctx) else "" }
-        if (key.isBlank()) return "Looking through the camera needs the free Gemini key in Jarvis settings."
+        if (key.isBlank()) return "Looking through the camera needs the free Gemini key in Ultron settings."
         val front = camera.trim().lowercase() in listOf("front", "selfie", "samne wala", "mera")
         val f = shotFile(ctx)
         f.delete()

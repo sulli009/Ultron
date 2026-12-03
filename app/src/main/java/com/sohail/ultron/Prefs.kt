@@ -11,7 +11,7 @@ object Prefs {
         return c.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
     }
 
-    // In "Jarvis Free" the main brain key is the free Gemini key, so every "is a key set?" check still works.
+    // In "Ultron Free" the main brain key is the free Gemini key, so every "is a key set?" check still works.
     fun claudeKey(c: Context): String =
         if (BuildConfig.FREE) geminiKey(c) else sp(c).getString("claude_key", "") ?: ""
 
@@ -29,11 +29,11 @@ object Prefs {
     fun setElevenOut(c: Context, month: String) { sp(c).edit().putString("eleven_out", month).apply() }
     fun clearElevenOut(c: Context) { sp(c).edit().remove("eleven_out").apply() }
 
-    // Free Groq key (console.groq.com): backup brain for Jarvis Free when Gemini's free limit runs out.
+    // Free Groq key (console.groq.com): backup brain for Ultron Free when Gemini's free limit runs out.
     fun groqKey(c: Context): String = sp(c).getString("groq_key", "") ?: ""
     fun setGroqKey(c: Context, v: String) { sp(c).edit().putString("groq_key", v.trim()).apply() }
     fun groqKeyAny(): String = app?.let { groqKey(it) } ?: ""
-    // More free backups for Jarvis Free: Cerebras (cloud.cerebras.ai) and OpenRouter free models (openrouter.ai).
+    // More free backups for Ultron Free: Cerebras (cloud.cerebras.ai) and OpenRouter free models (openrouter.ai).
     fun cerebrasKey(c: Context): String = sp(c).getString("cerebras_key", "") ?: ""
     fun setCerebrasKey(c: Context, v: String) { sp(c).edit().putString("cerebras_key", v.trim()).apply() }
     fun cerebrasKeyAny(): String = app?.let { cerebrasKey(it) } ?: ""
@@ -60,7 +60,7 @@ object Prefs {
     // OpenAI key, used only for AI picture generation/editing (optional).
     fun openaiKey(c: Context): String = sp(c).getString("openai_key", "") ?: ""
 
-    // GitHub, used only so Jarvis can build you a new Android app (optional).
+    // GitHub, used only so Ultron can build you a new Android app (optional).
     fun githubToken(c: Context): String = sp(c).getString("gh_token", "") ?: ""
     fun githubRepo(c: Context): String = sp(c).getString("gh_repo", "") ?: ""
 
@@ -70,7 +70,7 @@ object Prefs {
         sp(c).edit().putBoolean("auto_reply", v).apply()
     }
 
-    // Auto-monitor: Jarvis announces new WhatsApp messages out loud, and logs them in the chat, as they arrive.
+    // Auto-monitor: Ultron announces new WhatsApp messages out loud, and logs them in the chat, as they arrive.
     // Read new WhatsApp messages OUT LOUD (off by default; messages are always saved silently in the Chat).
     fun monitorEnabled(c: Context): Boolean = sp(c).getBoolean("speak_msgs", false)
     fun setMonitorEnabled(c: Context, v: Boolean) {
@@ -200,7 +200,7 @@ Stonic EX Plus = 5899000"""
 
     fun clearVoicePrint(c: Context) { sp(c).edit().remove("voice_print").remove("voice_self").apply() }
 
-    // Things the user told Jarvis to always remember (one per line).
+    // Things the user told Ultron to always remember (one per line).
     fun memory(c: Context): String = sp(c).getString("jarvis_memory", "") ?: ""
     fun setMemory(c: Context, v: String) { sp(c).edit().putString("jarvis_memory", v.trim()).apply() }
 
@@ -212,7 +212,7 @@ Stonic EX Plus = 5899000"""
     fun voiceNotes(c: Context): Boolean = sp(c).getBoolean("voice_notes", true)
     fun setVoiceNotes(c: Context, v: Boolean) { sp(c).edit().putBoolean("voice_notes", v).apply() }
 
-    // Auto-unlock: Jarvis types the (Keystore-encrypted) PIN for its own tasks.
+    // Auto-unlock: Ultron types the (Keystore-encrypted) PIN for its own tasks.
     fun autoUnlock(c: Context): Boolean = sp(c).getBoolean("auto_unlock", false)
     fun setAutoUnlock(c: Context, v: Boolean) { sp(c).edit().putBoolean("auto_unlock", v).apply() }
     fun pinEnc(c: Context): String = sp(c).getString("pin_enc", "") ?: ""
@@ -248,10 +248,10 @@ Stonic EX Plus = 5899000"""
     fun namazReminders(c: Context): Boolean = sp(c).getBoolean("namaz", false)
     fun setNamazReminders(c: Context, v: Boolean) { sp(c).edit().putBoolean("namaz", v).apply() }
     // Live chat: after every answer the mic opens again, like a real conversation (on by default).
-    /** Reminders ring like a Jarvis phone call (pick up = Jarvis tells you). */
+    /** Reminders ring like a Ultron phone call (pick up = Ultron tells you). */
     fun reminderCall(c: Context): Boolean = sp(c).getBoolean("reminder_call", true)
     fun setReminderCall(c: Context, v: Boolean) { sp(c).edit().putBoolean("reminder_call", v).apply() }
-    /** Jarvis rings you (Jarvis call) for urgent/VIP messages, repeated missed calls, low battery. */
+    /** Ultron rings you (Ultron call) for urgent/VIP messages, repeated missed calls, low battery. */
     fun jarvisCallsMe(c: Context): Boolean = sp(c).getBoolean("jarvis_calls_me", true)
     fun setJarvisCallsMe(c: Context, v: Boolean) { sp(c).edit().putBoolean("jarvis_calls_me", v).apply() }
     fun handMode(c: Context): Boolean = sp(c).getBoolean("hand_mode", false)
@@ -273,11 +273,11 @@ Stonic EX Plus = 5899000"""
     fun callNotes(c: Context): Boolean = sp(c).getBoolean("call_notes", true)
     fun setCallNotes(c: Context, v: Boolean) { sp(c).edit().putBoolean("call_notes", v).apply() }
 
-    // Offline "Jarvis" detector (no beep while waiting). Off = the old Google-recognizer loop.
+    // Offline "Ultron" detector (no beep while waiting). Off = the old Google-recognizer loop.
     fun offlineWake(c: Context): Boolean = sp(c).getBoolean("offline_wake", true)
     fun setOfflineWake(c: Context, v: Boolean) { sp(c).edit().putBoolean("offline_wake", v).apply() }
 
-    // Hide the speech recognizer's beep while waiting for "Jarvis" (mutes media + system sound only).
+    // Hide the speech recognizer's beep while waiting for "Ultron" (mutes media + system sound only).
     fun hideBeep(c: Context): Boolean = sp(c).getBoolean("hide_beep", true)
     fun setHideBeep(c: Context, v: Boolean) { sp(c).edit().putBoolean("hide_beep", v).apply() }
 

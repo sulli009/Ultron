@@ -27,12 +27,12 @@ import java.util.Locale
 
 /**
  * Iron Man style full-screen HUD for a phone standing on the desk: big clock, date, the live orb,
- * weather, battery, today's reminders and what Jarvis is saying. The screen stays on.
- * Tap the orb to talk to Jarvis; press Back to leave.
+ * weather, battery, today's reminders and what Ultron is saying. The screen stays on.
+ * Tap the orb to talk to Ultron; press Back to leave.
  */
 class HudActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
-    private val cyan = Color.rgb(80, 220, 255)
+    private val cyan = Color.rgb(255, 80, 96)
     private val dim = Color.argb(150, 160, 225, 255)
     private val red = Color.rgb(255, 90, 80)
 
@@ -112,7 +112,7 @@ class HudActivity : Activity() {
                 "listening" -> "●  LISTENING"
                 "thinking" -> "●  PROCESSING"
                 "speaking" -> "●  SPEAKING"
-                "idle" -> "●  STANDING BY · SAY \"JARVIS\""
+                "idle" -> "●  STANDING BY · SAY \"ULTRON\""
                 else -> "●  OFFLINE · TAP THE ORB"
             }
             status.setTextColor(if (mode == "off") red else cyan)

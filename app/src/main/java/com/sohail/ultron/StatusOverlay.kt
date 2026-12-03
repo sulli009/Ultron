@@ -14,7 +14,7 @@ import android.widget.FrameLayout
 
 /**
  * The same animated arc-reactor orb as the main screen, floating over whatever app is open while
- * Jarvis is listening, thinking or speaking. Hidden the rest of the time. Touches pass through it.
+ * Ultron is listening, thinking or speaking. Hidden the rest of the time. Touches pass through it.
  */
 class StatusOverlay(private val ctx: Context) {
     companion object {
@@ -27,7 +27,7 @@ class StatusOverlay(private val ctx: Context) {
     private var view: View? = null
     private var caption: android.widget.TextView? = null
 
-    /** Set once Jarvis is switched off: a late "show" from a finishing task must not bring the orb back. */
+    /** Set once Ultron is switched off: a late "show" from a finishing task must not bring the orb back. */
     @Volatile
     private var destroyed = false
 
@@ -97,7 +97,7 @@ class StatusOverlay(private val ctx: Context) {
                 cornerRadius = dp(36).toFloat()
                 colors = intArrayOf(Color.argb(225, 8, 14, 28), Color.argb(235, 18, 22, 34))
                 orientation = GradientDrawable.Orientation.TOP_BOTTOM
-                setStroke(dp(1), Color.argb(90, 90, 200, 255))
+                setStroke(dp(1), Color.argb(90, 255, 60, 80))
             }
             elevation = dp(10).toFloat()
             alpha = 0f
@@ -126,7 +126,7 @@ class StatusOverlay(private val ctx: Context) {
             override fun run() {
                 val c = caption ?: return
                 val v0 = view
-                // Safety net: Jarvis switched off -> remove the orb; Jarvis idle for a few seconds -> hide it.
+                // Safety net: Ultron switched off -> remove the orb; Ultron idle for a few seconds -> hide it.
                 if (v0 != null && (destroyed || !JarvisService.running)) {
                     try { (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(v0) } catch (_: Exception) {}
                     view = null; live = null; caption = null

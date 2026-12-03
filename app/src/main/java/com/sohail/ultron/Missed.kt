@@ -126,7 +126,7 @@ object Missed {
     /** Sends the "busy" message to every missed caller that hasn't had it yet: WhatsApp, or SMS if that can't be done. */
     fun sendMessageNowOrLater(c: Context) {
         if (load(c).none { !it.optBoolean("msg") && !it.optBoolean("done") }) return
-        // Locked and Jarvis can't unlock itself: don't keep the caller waiting, send an SMS right away.
+        // Locked and Ultron can't unlock itself: don't keep the caller waiting, send an SMS right away.
         if (!unlocked(c) && !Prefs.autoUnlock(c)) {
             val items = load(c)
             for (o in items) {

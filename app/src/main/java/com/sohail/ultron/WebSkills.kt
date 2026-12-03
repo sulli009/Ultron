@@ -10,7 +10,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Internet skills in Jarvis's brain (no buttons):
+ * Internet skills in Ultron's brain (no buttons):
  *  - trend_research: "Civic ke baare mein log kya keh rahe hain?" -> last 30 days of news, Reddit and YouTube, summed up.
  *  - web_lookup:     "PakWheels pe Cultus ki qeemat check karo" -> live answer from the web with source.
  *  - read_webpage:   reads the text of one page (a link the user gave, or one found above).

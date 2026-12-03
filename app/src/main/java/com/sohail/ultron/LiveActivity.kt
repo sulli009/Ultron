@@ -16,7 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Live mode (like Gemini Live): open this screen = Jarvis listens all the time and answers, no "Jarvis" needed;
+ * Live mode (like Gemini Live): open this screen = Ultron listens all the time and answers, no "Ultron" needed;
  * talk over him and he stops to listen. Close it (End, or back) = Live mode ends.
  */
 class LiveActivity : Activity() {
@@ -33,11 +33,11 @@ class LiveActivity : Activity() {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.rgb(5, 9, 18))
+            setBackgroundColor(Color.rgb(10, 9, 11))
             setPadding(dp(24), dp(56), dp(24), dp(40))
         }
         col.addView(TextView(this).apply {
-            text = "Jarvis Live"; textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            text = "Ultron Live"; textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         })
         state = TextView(this).apply { textSize = 15f; setTextColor(Color.rgb(140, 200, 240)); gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }
@@ -55,7 +55,7 @@ class LiveActivity : Activity() {
             setOnClickListener { end() }
         }, LinearLayout.LayoutParams(dp(160), dp(56)))
         col.addView(TextView(this).apply {
-            text = "Beech mein bol dein to Jarvis ruk kar sunega"; textSize = 12.5f; setTextColor(Color.rgb(130, 140, 160))
+            text = "Beech mein bol dein to Ultron ruk kar sunega"; textSize = 12.5f; setTextColor(Color.rgb(130, 140, 160))
             gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0)
         })
         setContentView(col)

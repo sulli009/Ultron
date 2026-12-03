@@ -108,13 +108,13 @@ object Reminders {
     fun notify(c: Context, id: Int, text: String) {
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Jarvis reminders", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(CHANNEL, "Ultron reminders", NotificationManager.IMPORTANCE_HIGH)
         )
         val open = PendingIntent.getActivity(
             c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val n = Notification.Builder(c, CHANNEL)
-            .setContentTitle("⏰ Jarvis reminder")
+            .setContentTitle("⏰ Ultron reminder")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -150,7 +150,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Reminders.notify(c, id, text)
         ChatLog.add(c, "jarvis", "⏰ Reminder: $text")
         if (Prefs.reminderCall(c) && !text.startsWith("🕌")) {
-            // Jarvis calls you; pick up and he tells you the reminder
+            // Ultron calls you; pick up and he tells you the reminder
             JarvisCall.ring(c, "Reminder: $text")
             return
         }

@@ -77,7 +77,7 @@ object YouTubeStudio {
         if (c.packageManager.getLaunchIntentForPackage(STUDIO) == null)
             return null to "The YouTube Studio app is not installed. Ask the user if you should install it (install_app 'YouTube Studio'), then he signs in once."
         val svc = JarvisAccessibilityService.instance
-            ?: return null to "Jarvis screen control (Accessibility) is off, so I can't read YouTube Studio. Ask the user to switch it on."
+            ?: return null to "Ultron screen control (Accessibility) is off, so I can't read YouTube Studio. Ask the user to switch it on."
         if (Unlocker.isLocked(c) && !Unlocker.ensureUnlocked(c, why)) return null to "The phone is locked."
         return svc to null
     }

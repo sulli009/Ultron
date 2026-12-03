@@ -10,7 +10,7 @@ import java.net.URLEncoder
 /**
  * "Sultan ro raha hai, lori lagao" -> plays straight away. Finds the first YouTube video for the search on the
  * internet (no typing in the YouTube app, no screen taps), then opens that video in YouTube, which starts playing.
- * Before this, Jarvis tried to type the search with screen control and could go round in circles for minutes.
+ * Before this, Ultron tried to type the search with screen control and could go round in circles for minutes.
  */
 object YouTubePlay {
     fun play(c: Context, query: String): String {

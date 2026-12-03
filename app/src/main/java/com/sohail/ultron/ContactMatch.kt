@@ -9,7 +9,7 @@ import java.util.Locale
 /**
  * Picks the RIGHT contact for a spoken name. Before, "Fahad Readycash" / "فہد ریڈی کش" took the first contact
  * that contained "Fahad" (Fahad Alvi). Now every word counts, spelling from speech ("ready kash", "redicash")
- * is matched by sound, and when two contacts fit equally Jarvis asks which one instead of guessing.
+ * is matched by sound, and when two contacts fit equally Ultron asks which one instead of guessing.
  */
 object ContactMatch {
     class Hit(val name: String, val number: String, val score: Double)

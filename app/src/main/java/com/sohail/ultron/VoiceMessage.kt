@@ -17,7 +17,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * "Jarvis, Khizar ko voice message karo ke main 10 minute mein pohanch raha hun": Jarvis speaks the message
+ * "Ultron, Khizar ko voice message karo ke main 10 minute mein pohanch raha hun": Ultron speaks the message
  * into an audio file (Urdu voice when the phone has one) and sends it on WhatsApp. It arrives as an audio
  * message the person taps to play (not the green-mic recorded kind, which apps can't make).
  */

@@ -30,7 +30,7 @@ import kotlin.math.pow
 
 /**
  * Financing Manager: EMI calculator (car with the bank's rules + other loans), documents checklist by the
- * customer's profession, and a case tracker with manual status updates. Jarvis can use it by voice too
+ * customer's profession, and a case tracker with manual status updates. Ultron can use it by voice too
  * (tool finance_case).
  */
 object Finance {
@@ -219,12 +219,12 @@ object Finance {
 }
 
 class FinanceActivity : Activity() {
-    private val bg = Color.rgb(5, 10, 18)
+    private val bg = Color.rgb(10, 9, 11)
     private val surface = Color.rgb(14, 26, 42)
     private val line = Color.rgb(30, 60, 90)
     private val ink = Color.rgb(236, 236, 240)
     private val muted = Color.rgb(150, 162, 180)
-    private val accent = Color.rgb(40, 190, 240)
+    private val accent = Color.rgb(230, 40, 62)
     private val good = Color.rgb(70, 196, 128)
     private val warn = Color.rgb(240, 180, 80)
 
@@ -285,7 +285,7 @@ class FinanceActivity : Activity() {
     private fun input(hint: String, value: String = "", number: Boolean = false) = EditText(this).apply {
         this.hint = hint; setText(value); textSize = 15f; setTextColor(ink); setHintTextColor(Color.rgb(105, 120, 145))
         setSingleLine(); if (number) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        background = box(Color.rgb(9, 17, 29), line, 12); setPadding(dp(12), dp(10), dp(12), dp(10)); minHeight = dp(48)
+        background = box(Color.rgb(16, 14, 17), line, 12); setPadding(dp(12), dp(10), dp(12), dp(10)); minHeight = dp(48)
     }
 
     private fun spinner(items: List<String>, sel: String?, onPick: (String) -> Unit) = Spinner(this).apply {
@@ -293,7 +293,7 @@ class FinanceActivity : Activity() {
             override fun getView(p: Int, v: View?, g: android.view.ViewGroup) = (super.getView(p, v, g) as TextView).apply { setTextColor(ink); textSize = 15f }
         }.also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         items.indexOf(sel).takeIf { it >= 0 }?.let { setSelection(it) }
-        background = box(Color.rgb(9, 17, 29), line, 12); minimumHeight = dp(48)
+        background = box(Color.rgb(16, 14, 17), line, 12); minimumHeight = dp(48)
         onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, i: Int, id: Long) = onPick(items[i])
             override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
@@ -450,14 +450,14 @@ class FinanceActivity : Activity() {
         val f = SimpleDateFormat("d MMM", Locale.US)
         val counts = Finance.STATUSES.map { s -> s to all.count { it.optString("status") == s } }.filter { it.second > 0 }
         if (counts.isNotEmpty()) body.addView(text(counts.joinToString("  ·  ") { "${it.first} ${it.second}" }, 12.5f, muted), lp(12))
-        if (all.isEmpty()) body.addView(text("Abhi koi case nahi. \"+ Naya case\" dabayein, ya Jarvis se kahein: \"Ahmed ka case add karo, Civic, salaried\".", 14f, muted), lp(14))
+        if (all.isEmpty()) body.addView(text("Abhi koi case nahi. \"+ Naya case\" dabayein, ya Ultron se kahein: \"Ahmed ka case add karo, Civic, salaried\".", 14f, muted), lp(14))
         all.forEach { o ->
             val c = card()
             c.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 addView(text(o.optString("name"), 16f, ink, true), LinearLayout.LayoutParams(0, -2, 1f))
                 addView(text(o.optString("status"), 12.5f, statusColor(o.optString("status")), true).apply {
-                    setPadding(dp(10), dp(4), dp(10), dp(4)); background = box(Color.rgb(9, 17, 29), statusColor(o.optString("status")), 12)
+                    setPadding(dp(10), dp(4), dp(10), dp(4)); background = box(Color.rgb(16, 14, 17), statusColor(o.optString("status")), 12)
                 })
             })
             val sub = listOf(o.optString("car"), o.optString("amount").takeIf { it.isNotBlank() }?.let { "Rs $it" }, o.optString("profile").substringBefore(" ("),

@@ -63,7 +63,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Share a bank statement PDF or a photo from WhatsApp/Files to Jarvis -->
+            <!-- Share a bank statement PDF or a photo from WhatsApp/Files to Ultron -->
             <intent-filter android:label="${appLabel}">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -161,13 +161,13 @@
         <activity
             android:name=".WebsitePreviewActivity"
             android:exported="false"
-            android:label="Jarvis website" />
+            android:label="Ultron website" />
 
         <activity
             android:name=".LiveActivity"
             android:exported="false"
             android:launchMode="singleTask"
-            android:label="Jarvis Live" />
+            android:label="Ultron Live" />
 
         <activity
             android:name=".FinanceActivity"
@@ -183,12 +183,12 @@
         <activity
             android:name=".MemoryActivity"
             android:exported="false"
-            android:label="Jarvis memory" />
+            android:label="Ultron memory" />
 
         <activity
             android:name=".HudActivity"
             android:exported="false"
-            android:label="Jarvis HUD"
+            android:label="Ultron HUD"
             android:launchMode="singleTask"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 

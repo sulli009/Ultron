@@ -37,8 +37,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "Jarvis calls you": Jarvis rings your phone like a real incoming call (full screen, ringtone, even on
- * the lock screen). Pick up and he talks first ("Hello Sohail, Jarvis bol raha hun... "), then you can
+ * "Ultron calls you": Ultron rings your phone like a real incoming call (full screen, ringtone, even on
+ * the lock screen). Pick up and he talks first ("Hello Sohail, Ultron bol raha hun... "), then you can
  * talk back and forth. Used for "mujhe 6 baje call karke yaad dilana ..." and for reminders.
  * Not picked up in 40 s = a missed-call notification.
  */
@@ -96,13 +96,13 @@ object JarvisCall {
 
     /**
      * Tool: schedule a call. in_minutes, or at "18:00" / "6 PM" (today, or tomorrow if passed), message = why
-     * Jarvis calls. action "list" / "cancel" (id).
+     * Ultron calls. action "list" / "cancel" (id).
      */
     fun tool(c: Context, a: JSONObject): String {
         when (a.optString("action").lowercase()) {
             "list" -> {
                 val l = all(c)
-                return if (l.isEmpty()) "No Jarvis calls scheduled." else l.joinToString("\n") { describe(it) }
+                return if (l.isEmpty()) "No Ultron calls scheduled." else l.joinToString("\n") { describe(it) }
             }
             "cancel" -> {
                 val id = a.optString("id").filter { it.isDigit() }.toIntOrNull()
@@ -112,7 +112,7 @@ object JarvisCall {
                 val am = c.getSystemService(AlarmManager::class.java)
                 gone.forEach { am.cancel(pi(c, it)) }
                 save(c, items - gone.toSet())
-                return "Cancelled ${gone.size} Jarvis call(s)."
+                return "Cancelled ${gone.size} Ultron call(s)."
             }
         }
         val msg = a.optString("message").ifBlank { "Aap ne call karne ko kaha tha." }
@@ -128,7 +128,7 @@ object JarvisCall {
         val r = Item(id, at, msg)
         save(c, all(c) + r)
         arm(c, r)
-        return "Jarvis will call the user at " + SimpleDateFormat("EEE h:mm a", Locale.US).format(Date(at)) + " about: $msg (#$id)"
+        return "Ultron will call the user at " + SimpleDateFormat("EEE h:mm a", Locale.US).format(Date(at)) + " about: $msg (#$id)"
     }
 
     private fun describe(r: Item) = "#${r.id} " + SimpleDateFormat("EEE d MMM, h:mm a", Locale.US).format(Date(r.at)) + " — ${r.msg}"
@@ -162,7 +162,7 @@ object JarvisCall {
 
     fun channel(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Jarvis calls", NotificationManager.IMPORTANCE_HIGH).apply {
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Ultron calls", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null)
         })
     }
@@ -173,7 +173,7 @@ object JarvisCall {
         channel(c)
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(c, CHANNEL)
-            .setContentTitle("📞 Jarvis ka missed call")
+            .setContentTitle("📞 Ultron ka missed call")
             .setContentText(msg)
             .setStyle(Notification.BigTextStyle().bigText(msg))
             .setSmallIcon(android.R.drawable.sym_call_missed)
@@ -184,7 +184,7 @@ object JarvisCall {
         ChatLog.add(c, "jarvis", "📞 Missed call: $msg")
     }
 
-    /** Picked up: Jarvis speaks first, then a normal back-and-forth voice conversation. */
+    /** Picked up: Ultron speaks first, then a normal back-and-forth voice conversation. */
     fun answer(c: Context, msg: String) {
         val i = Intent(c, JarvisService::class.java).setAction(JarvisService.ACTION_ANSWER).putExtra("msg", msg)
         if (JarvisService.running) c.startService(i) else c.startForegroundService(i)
@@ -237,7 +237,7 @@ class CallRingService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(this, JarvisCall.channelId())
-            .setContentTitle("📞 Jarvis calling…")
+            .setContentTitle("📞 Ultron calling…")
             .setContentText("Incoming call")
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setCategory(Notification.CATEGORY_CALL)
@@ -302,7 +302,7 @@ class CallRingService : Service() {
     }
 }
 
-/** The incoming-call screen: "Jarvis", the orb, Accept / Decline / 10 min baad. After accepting: call timer + End. */
+/** The incoming-call screen: "Ultron", the orb, Accept / Decline / 10 min baad. After accepting: call timer + End. */
 class JarvisCallActivity : Activity() {
     companion object {
         @Volatile
@@ -327,11 +327,11 @@ class JarvisCallActivity : Activity() {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.rgb(6, 10, 20))
+            setBackgroundColor(Color.rgb(12, 10, 12))
             setPadding(dp(24), dp(70), dp(24), dp(50))
         }
         col.addView(TextView(this).apply {
-            text = "Jarvis"; textSize = 36f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            text = "Ultron"; textSize = 36f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         })
         status = TextView(this).apply {
@@ -346,7 +346,7 @@ class JarvisCallActivity : Activity() {
         col.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(col)
         if (intent.getBooleanExtra("outgoing", false)) {
-            // "Call Jarvis": the user rings Jarvis; he picks up after a short ring
+            // "Call Ultron": the user rings Ultron; he picks up after a short ring
             status.text = "Calling…"
             msg = JarvisService.USER_CALLED
             h.postDelayed({ accept() }, 1300)

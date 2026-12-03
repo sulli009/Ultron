@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 import java.util.Locale
 
-/** Lets Jarvis read and change its own settings and long-term memory when the user asks. */
+/** Lets Ultron read and change its own settings and long-term memory when the user asks. */
 object SelfSettings {
     // key -> (prefs rate key, label)
     private val numbers = mapOf(
@@ -74,7 +74,7 @@ object SelfSettings {
         val listeners = android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
         val a11y = android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
         fun perm(p: String) = on(ctx.checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED)
-        return "Jarvis status:\n" +
+        return "Ultron status:\n" +
             "Notification access (WhatsApp): ${on(listeners.contains(ctx.packageName))}\n" +
             "Screen control (accessibility): ${on(a11y.contains(ctx.packageName))}\n" +
             "All files access (voice notes): ${on(VoiceNotes.hasFileAccess())}\n" +

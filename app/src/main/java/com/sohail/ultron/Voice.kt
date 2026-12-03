@@ -116,7 +116,7 @@ class Voice(private val ctx: Context) {
      */
     fun listenOnce(timeoutSec: Long = 12, quiet: Boolean = false): String {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        // While waiting for "Jarvis", keep media + system sound muted so the recognizer's beep is never
+        // While waiting for "Ultron", keep media + system sound muted so the recognizer's beep is never
         // heard. The ringtone is never touched (calls always ring). As soon as any app starts playing
         // media, the sound comes straight back.
         val hide = quiet && Prefs.hideBeep(ctx) && !(am.isMusicActive && !muted)
@@ -124,7 +124,7 @@ class Voice(private val ctx: Context) {
         return listenRaw(timeoutSec, if (hide) am else null, words = !quiet)
     }
 
-    /** Restores the music volume (call before Jarvis speaks and when stopping). */
+    /** Restores the music volume (call before Ultron speaks and when stopping). */
     fun unmute() {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         setMusicMuted(am, false)
@@ -135,7 +135,7 @@ class Voice(private val ctx: Context) {
         @Volatile
         var lastListenError = "none"
 
-        /** False when the phone has no working Urdu voice: then Jarvis writes Urdu in Roman letters so it is heard. */
+        /** False when the phone has no working Urdu voice: then Ultron writes Urdu in Roman letters so it is heard. */
         @Volatile
         var urduVoice = true
 
@@ -280,7 +280,7 @@ class Voice(private val ctx: Context) {
     private var abort = false
 
     /** Ends the current listen right away (used when a typed command arrives). */
-    /** Live mode: the user started talking, so Jarvis stops mid-sentence. */
+    /** Live mode: the user started talking, so Ultron stops mid-sentence. */
     fun stopSpeaking() {
         ElevenVoice.stop()
         main.post { try { tts?.stop() } catch (_: Exception) {} }

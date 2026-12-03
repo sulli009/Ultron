@@ -13,7 +13,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * ElevenLabs voice for Jarvis. Returns false whenever it can't speak (no key, no internet,
+ * ElevenLabs voice for Ultron. Returns false whenever it can't speak (no key, no internet,
  * credits finished), and the caller then uses the phone's own voice.
  * Same sentences are cached, so repeated lines cost no credits.
  */

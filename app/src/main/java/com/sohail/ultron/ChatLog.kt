@@ -19,7 +19,7 @@ object ChatLog {
         put(c, JSONObject().put("w", who).put("t", text.take(2000)))
     }
 
-    /** A picture or video in the chat (the user's attachment, or a file Jarvis made). */
+    /** A picture or video in the chat (the user's attachment, or a file Ultron made). */
     @Synchronized
     fun addMedia(c: Context, who: String, text: String, uri: String?, mime: String, thumb: String?) {
         if (uri == null && thumb == null) { add(c, who, text); return }

@@ -16,8 +16,8 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * "Jarvis, Shah Motors ke liye website banao": writes a complete one-page website (HTML + CSS, mobile
- * friendly, AI pictures from Pollinations), shows it in a preview screen, saves it in Downloads/Jarvis
+ * "Ultron, Shah Motors ke liye website banao": writes a complete one-page website (HTML + CSS, mobile
+ * friendly, AI pictures from Pollinations), shows it in a preview screen, saves it in Downloads/Ultron
  * (so "ye Ali ko bhej do" can send it) and remembers it, so "rang neela kar do" changes the same site.
  */
 object WebsiteMaker {
@@ -120,7 +120,7 @@ class WebsitePreviewActivity : Activity() {
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         bar.addView(TextView(this).apply {
-            text = "🌐 Jarvis website"; textSize = 15f; setTextColor(Color.WHITE)
+            text = "🌐 Ultron website"; textSize = 15f; setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         fun btn(t: String, click: () -> Unit) = TextView(this).apply {
             text = t; textSize = 14f; setTextColor(Color.rgb(90, 200, 255)); setPadding(dp(12), dp(6), dp(4), dp(6))

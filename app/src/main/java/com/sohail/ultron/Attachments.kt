@@ -21,7 +21,7 @@ object Attachments {
     /** The last picture the user attached (or edited), for the edit_image tool. */
     fun lastImageFile(ctx: Context) = java.io.File(ctx.cacheDir, "last_image.jpg")
 
-    /** The last video the user attached (or Jarvis edited), for the edit_video tool. */
+    /** The last video the user attached (or Ultron edited), for the edit_video tool. */
     fun lastVideoFile(ctx: Context) = java.io.File(ctx.cacheDir, "last_video.mp4")
 
     /** Which of the two the user attached most recently ("image" or "video"). */
@@ -114,9 +114,9 @@ object Attachments {
     }
 
     /**
-     * Copies the video to Jarvis's own storage (so it can be edited, even by voice later) and describes it.
+     * Copies the video to Ultron's own storage (so it can be edited, even by voice later) and describes it.
      * Block shape: {"type":"video","path":...,"media_type":"video/mp4","duration_ms":..,"frames":[image blocks]}.
-     * Jarvis Free sends the real video to Gemini (which also hears the audio); the paid brain gets the frames.
+     * Ultron Free sends the real video to Gemini (which also hears the audio); the paid brain gets the frames.
      */
     private fun video(ctx: Context, uri: Uri, name: String): JSONObject? {
         val dest = lastVideoFile(ctx)
@@ -141,7 +141,7 @@ object Attachments {
         return describeVideo(ctx, dest, name)
     }
 
-    /** The content block for a video file already in Jarvis's storage. */
+    /** The content block for a video file already in Ultron's storage. */
     fun describeVideo(ctx: Context, f: java.io.File, name: String): JSONObject? {
         val r = android.media.MediaMetadataRetriever()
         try {

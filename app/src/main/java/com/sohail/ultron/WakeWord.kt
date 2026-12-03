@@ -16,18 +16,18 @@ import java.io.FileOutputStream
 import kotlin.math.sqrt
 
 /**
- * Offline "Jarvis" detector (Vosk). It listens to the microphone itself, on the phone, with no
- * internet and no beep. Google's recognizer is only started after "Jarvis" has been heard.
+ * Offline "Ultron" detector (Vosk). It listens to the microphone itself, on the phone, with no
+ * internet and no beep. Google's recognizer is only started after "Ultron" has been heard.
  */
 class WakeWord(private val ctx: Context) {
 
     companion object {
         /** For jarvis_status: is the mic really giving sound while the phone is locked? */
-        @Volatile var lockReport = "not checked yet (lock the phone and say Jarvis once)"
+        @Volatile var lockReport = "not checked yet (lock the phone and say Ultron once)"
         const val HEARD = 1
         const val STOPPED = 2
         const val UNAVAILABLE = 3
-        /** "Jarvis kahan ho?" heard offline: ring + flash at once, no internet needed. */
+        /** "Ultron kahan ho?" heard offline: ring + flash at once, no internet needed. */
         const val FIND = 4
 
         private const val ASSET_DIR = "vosk-model"
@@ -38,14 +38,42 @@ class WakeWord(private val ctx: Context) {
         // model's dictionary are skipped by Vosk, so close-sounding fallbacks are included too.
         // BUG FIX (false wakes): with only "jarvis" + [unk] to choose from, the recogniser pressed almost any word
         // ("jab is", "service", "charges", "travis"...) into "jarvis" with HIGH confidence. Now it also has many
-        // everyday sound-alike words, so "jarvis" only wins when it really was "Jarvis".
-        private const val GRAMMAR = "[\"jarvis\", \"jervis\", \"jars\", \"jar\", \"job\", \"jobs\", \"just\", " +
-            "\"java\", \"travis\", \"davis\", \"service\", \"nervous\", \"purpose\", \"office\", \"chairs\", " +
-            "\"charge\", \"charges\", \"juice\", \"choice\", \"voice\", \"is\", \"this\", \"his\", \"was\", " +
-            "\"has\", \"yes\", \"jazz\", \"bus\", \"boss\", \"sir\", \"chalo\", \"jab\", \"aur\", \"ab\", " +
-            "\"bhai\", \"haan\", \"nahi\", \"acha\", \"theek\", \"kya\", \"yaar\", \"sab\", \"karo\", " +
-            "\"the\", \"a\", \"and\", \"of\", \"to\", \"it\", \"so\", \"okay\", \"hello\", \"kahan\", \"kahaan\", \"kaha\", \"where\", \"are\", \"you\", \"ho\", \"hai\", \"[unk]\"]"
-        private val HITS = listOf("jarvis", "jervis")
+        // everyday sound-alike words, so "jarvis" only wins when it really was "Ultron".
+        // "ultron" is NOT in the small Vosk model's dictionary (checked in the build log). Spoken "Ultron" comes out
+        // as two words: "ultra on" / "ultra tron" / "all tron". So the name is only accepted when such a PAIR is heard
+        // back-to-back in one breath (see nameSpan). Many everyday sound-alike words are included so random speech is
+        // not pressed into "ultra"/"tron". Words missing from the dictionary are skipped by Vosk.
+        private const val GRAMMAR = "[\"ultra\", \"on\", \"tron\", \"ron\", \"all\", \"alton\", \"alter\", " +
+            "\"altar\", \"alright\", \"also\", \"always\", \"ultimate\", \"under\", \"other\", \"only\", " +
+            "\"iron\", \"turn\", \"torn\", \"train\", \"tone\", \"run\", \"one\", \"done\", \"won\", " +
+            "\"sir\", \"boss\", \"service\", \"office\", \"phone\", \"jab\", \"aur\", \"ab\", \"bhai\", " +
+            "\"haan\", \"nahi\", \"acha\", \"theek\", \"kya\", \"yaar\", \"sab\", \"karo\", \"chalo\", " +
+            "\"the\", \"a\", \"and\", \"of\", \"to\", \"it\", \"is\", \"this\", \"so\", \"yes\", \"okay\", " +
+            "\"hello\", \"kahan\", \"kahaan\", \"kaha\", \"where\", \"are\", \"you\", \"ho\", \"hai\", \"[unk]\"]"
+        /** A partial guess containing one of these starts keeping the audio; the final result decides. */
+        private val HITS = listOf("ultra", "tron")
+        private val FIRST = setOf("ultra", "all", "alton")
+        private val SECOND = setOf("on", "tron", "ron")
+
+        /**
+         * Finds "Ultron" in Vosk's word list: a FIRST word followed straight away (gap under 0.25 s) by a SECOND word,
+         * e.g. "ultra on", "ultra tron", "all tron" ("all on" is NOT accepted, too common). Returns the index of the
+         * second word, the lower of the two confidences and the whole name's length in seconds, or null.
+         */
+        internal fun nameSpan(ws: List<org.json.JSONObject>): Triple<Int, Double, Double>? {
+            for (i in 0 until ws.size - 1) {
+                val a = ws[i].optString("word"); val b = ws[i + 1].optString("word")
+                if (a !in FIRST || b !in SECOND) continue
+                if (a == "all" && b == "on") continue
+                if (a == "alton" && b == "on") continue
+                val gap = ws[i + 1].optDouble("start", 0.0) - ws[i].optDouble("end", 0.0)
+                if (gap > 0.25) continue
+                val conf = minOf(ws[i].optDouble("conf", 1.0), ws[i + 1].optDouble("conf", 1.0))
+                val len = ws[i + 1].optDouble("end", 0.0) - ws[i].optDouble("start", 0.0)
+                return Triple(i + 1, conf, len)
+            }
+            return null
+        }
 
         @Volatile
         private var model: Model? = null
@@ -105,14 +133,14 @@ class WakeWord(private val ctx: Context) {
     }
 
     /** What one listen produced: HEARD / STOPPED / UNAVAILABLE, plus the speaker's voice print if known. */
-    /** pcm = the audio from just before "Jarvis" until you stopped talking (16 kHz mono), for one-breath commands. */
+    /** pcm = the audio from just before "Ultron" until you stopped talking (16 kHz mono), for one-breath commands. */
     class Detection(val code: Int, val spk: FloatArray?, val pcm: ByteArray? = null)
 
-    /** Blocks until "Jarvis" is heard (HEARD), shouldStop() turns true (STOPPED), or it cannot run (UNAVAILABLE). */
+    /** Blocks until "Ultron" is heard (HEARD), shouldStop() turns true (STOPPED), or it cannot run (UNAVAILABLE). */
     fun waitFor(shouldStop: () -> Boolean): Int = listen(shouldStop).code
 
     /**
-     * Listens for "Jarvis". With withVoice, it keeps listening until the word is finished (up to 2.5 s)
+     * Listens for "Ultron". With withVoice, it keeps listening until the word is finished (up to 2.5 s)
      * so it can also work out WHO said it (a voice print). maxMs > 0 gives up after that long.
      */
     @SuppressLint("MissingPermission")
@@ -145,22 +173,22 @@ class WakeWord(private val ctx: Context) {
             return Detection(UNAVAILABLE, null)
         }
         val buf = ByteArray(3200) // 100 ms of audio
-        // the last ~2 s of audio, so the words right after "Jarvis" are not lost
+        // the last ~2 s of audio, so the words right after "Ultron" are not lost
         val ring = java.util.ArrayDeque<ByteArray>()
         var floor = 400.0
         val recentPeak = java.util.ArrayDeque<Double>()
-        val postHit = ArrayList<Double>() // loudness of each 100 ms after "Jarvis" was recognised
+        val postHit = ArrayList<Double>() // loudness of each 100 ms after "Ultron" was recognised
 
         /**
-         * "Jarvis" heard: listen a moment longer. If more words follow ("Jarvis, ye note kar do"), keep recording
+         * "Ultron" heard: listen a moment longer. If more words follow ("Ultron, ye note kar do"), keep recording
          * until you stop, so the command arrives whole. If not, return at once so the normal quick listen starts.
          */
         fun heard(spk: FloatArray?): Detection {
             val out = java.io.ByteArrayOutputStream()
             for (b in ring) out.write(b)
             val gate = maxOf(floor * 3.2, 1100.0)
-            // BUG FIX: with "only my voice" on, Jarvis waits for the end of the word to read the voice print, and
-            // by then a one-breath command ("Jarvis, kya haal hai") had often already been said and was thrown
+            // BUG FIX: with "only my voice" on, Ultron waits for the end of the word to read the voice print, and
+            // by then a one-breath command ("Ultron, kya haal hai") had often already been said and was thrown
             // away. Count the speech that came after the name while we were waiting.
             val already = postHit.drop(5).count { it > gate } * 100
             var speechMs = already
@@ -181,7 +209,7 @@ class WakeWord(private val ctx: Context) {
                 val rms = sqrt(sum / (n / 2))
                 JarvisState.level = (rms / 6000.0).toFloat().coerceIn(0f, 1f)
                 val elapsed = System.currentTimeMillis() - t0
-                if (elapsed < 450 && already == 0) continue // the end of the word "Jarvis" itself
+                if (elapsed < 450 && already == 0) continue // the end of the word "Ultron" itself
                 if (rms > gate) { speechMs += 100; quiet = 0 } else quiet += 100
                 // Only the name was said: give control back quickly (the normal listen is faster).
                 if (speechMs < 300 && quiet >= 700) return Detection(HEARD, spk, null)
@@ -191,43 +219,26 @@ class WakeWord(private val ctx: Context) {
         }
         /**
          * The final result of a phrase that had "jarvis" in it. Returns HEARD (with the command audio if more words
-         * followed the name in the same breath) or null if it was not really "Jarvis" (low confidence).
+         * followed the name in the same breath) or null if it was not really "Ultron" (low confidence).
          */
         fun decide(json: String, withSpk: Boolean): Detection? {
             val o = try { org.json.JSONObject(json) } catch (_: Exception) { return null }
-            val words = o.optJSONArray("result")
-            var conf = -1.0
-            var after = 0
-            var seen = false
-            if (words != null) for (i in 0 until words.length()) {
-                val w = words.optJSONObject(i) ?: continue
-                val word = w.optString("word")
-                if (!seen && (word == "jarvis" || word == "jervis")) {
-                    seen = true
-                    conf = w.optDouble("conf", 1.0)
-                } else if (seen) after++
-            }
-            val text = o.optString("text")
-            // no word timings = no way to check it: ignore (this used to count as a sure "Jarvis")
-            if (!seen) return null
-            // "Jarvis kahan ho?" / "Jarvis where are you": a lost phone, often far away or under a pillow, so the
-            // voice is weak. Then "Jarvis" plus the question word is enough with a lower bar.
-            val ws = (0 until words!!.length()).mapNotNull { words.optJSONObject(it) }
-            val ji = ws.indexOfFirst { it.optString("word") == "jarvis" || it.optString("word") == "jervis" }
-            val findWord = ws.drop(ji + 1).take(3).firstOrNull { it.optString("word") in listOf("kahan", "kahaan", "kaha", "where") }
+            val words = o.optJSONArray("result") ?: return null // no word timings = no way to check it: ignore
+            val ws = (0 until words.length()).mapNotNull { words.optJSONObject(it) }
+            val (ni, conf, len) = nameSpan(ws) ?: return null
+            val after = ws.size - 1 - ni
+            // "Ultron kahan ho?" / "Ultron where are you": a lost phone, often far away or under a pillow, so the
+            // voice is weak. Then the name plus the question word is enough with a lower bar.
+            val findWord = ws.drop(ni + 1).take(3).firstOrNull { it.optString("word") in listOf("kahan", "kahaan", "kaha", "where") }
             if (findWord != null && conf >= 0.6 && findWord.optDouble("conf", 1.0) >= 0.6) {
                 return Detection(FIND, if (withSpk) voicePrint(json) else null)
             }
             if (conf < 0.86) return null // a lookalike sound, not the name
-            // "Jarvis" takes about half a second to say; a click or a long mumble is not the name
-            val wj = (0 until words!!.length()).map { words.optJSONObject(it) }.firstOrNull { it?.optString("word") == "jarvis" || it?.optString("word") == "jervis" }
-            if (wj != null) {
-                val len = wj.optDouble("end", 0.0) - wj.optDouble("start", 0.0)
-                if (len > 0 && (len < 0.28 || len > 1.4)) return null
-            }
+            // "Ultron" takes about half a second to say; a click or a long mumble is not the name
+            if (len > 0 && (len < 0.3 || len > 1.5)) return null
             val spk = if (withSpk) voicePrint(json) else null
             if (after > 0) {
-                // "Jarvis, Ammi ko call karo" in one breath: the whole phrase is already recorded
+                // "Ultron, Ammi ko call karo" in one breath: the whole phrase is already recorded
                 val out = java.io.ByteArrayOutputStream()
                 for (b in ring) out.write(b)
                 return Detection(HEARD, spk, out.toByteArray())
@@ -260,7 +271,7 @@ class WakeWord(private val ctx: Context) {
                 }
                 JarvisState.level = (sqrt(sum / (n / 2)) / 6000.0).toFloat().coerceIn(0f, 1f)
                 ring.addLast(buf.copyOf(n))
-                // after "Jarvis" was heard keep everything (the command may be long), before that only ~2 s
+                // after "Ultron" was heard keep everything (the command may be long), before that only ~2 s
                 while (ring.size > (if (hitAt > 0L) 120 else 20)) ring.removeFirst()
                 val rmsNow = sqrt(sum / (n / 2))
                 if (hitAt > 0L) postHit.add(rmsNow)
@@ -275,13 +286,13 @@ class WakeWord(private val ctx: Context) {
                     lockedPeak = maxOf(lockedPeak, sqrt(sum / (n / 2)).toInt())
                     if (lockedMs % 5000 == 0L) {
                         lockReport = if (lockedPeak < 3) "LOCKED: mic gives only silence - the phone is blocking the mic when locked (check battery/privacy settings)"
-                        else "LOCKED: mic works (level $lockedPeak), listening for Jarvis"
+                        else "LOCKED: mic works (level $lockedPeak), listening for Ultron"
                         lockedPeak = 0
                     }
                 }
 
                 val final = recognizer.acceptWaveForm(buf, n)
-                // BUG FIX: Jarvis used to wake on the PARTIAL guess, which turns almost any similar sound
+                // BUG FIX: Ultron used to wake on the PARTIAL guess, which turns almost any similar sound
                 // ("jab is", "service", a reel) into "jarvis". Now a partial guess only starts keeping the audio;
                 // the decision is made on the FINAL result of the whole phrase, with the word's confidence.
                 if (hitAt > 0L) {
@@ -290,7 +301,7 @@ class WakeWord(private val ctx: Context) {
                     val json = if (final) recognizer.result else recognizer.finalResult
                     val d = decide(json, spkModel != null)
                     if (d != null) return d
-                    // not really "Jarvis": forget it and keep listening
+                    // not really "Ultron": forget it and keep listening
                     hitAt = 0L
                     postHit.clear()
                     while (ring.size > 20) ring.removeFirst()
@@ -300,12 +311,12 @@ class WakeWord(private val ctx: Context) {
                 val text = raw.lowercase()
                 // Far-away voices / TV: the word must stand out from the room noise to count.
                 val loudEnough = (recentPeak.maxOrNull() ?: 0.0) > maxOf(floor * 2.2, 500.0)
-                if (!HITS.any { text.contains(it) }) continue
+                if (!HITS.any { Regex("\\b$it\\b").containsMatchIn(text) }) continue
                 if (!loudEnough) {
                     if (!final) recognizer.reset()
                     continue
                 }
-                if (locked) lockReport = "LOCKED: heard \"Jarvis\" at " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                if (locked) lockReport = "LOCKED: heard \"Ultron\" at " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
                 if (final) {
                     decide(raw, spkModel != null)?.let { return it }
                     continue
@@ -396,7 +407,7 @@ class WakeWord(private val ctx: Context) {
         }
     }
 
-    /** Voice print of already-recorded audio (e.g. the words said right after "Jarvis"). */
+    /** Voice print of already-recorded audio (e.g. the words said right after "Ultron"). */
     fun voicePrintOf(pcm: ByteArray): FloatArray? {
         val m = load(ctx) ?: return null
         val spkModel = loadSpeaker(ctx) ?: return null
@@ -444,43 +455,43 @@ object VoiceLock {
     }
 
     /** Returns null if allowed, or a short reason if this was someone else. */
-    /** For "Jarvis kahan ho": the owner is far away, so only a clearly different voice is turned away. */
+    /** For "Ultron kahan ho": the owner is far away, so only a clearly different voice is turned away. */
     fun looseOk(ctx: android.content.Context, spk: FloatArray?): Boolean {
         if (!Prefs.voiceLock(ctx)) return true
         val (c, self) = Prefs.voicePrint(ctx) ?: return true
         if (spk == null) return true
         val sc = cos(spk, c)
-        Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "'Jarvis kahan ho': match %.2f", sc))
+        Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "'Ultron kahan ho': match %.2f", sc))
         return sc >= self * 0.4
     }
 
     fun check(ctx: android.content.Context, spk: FloatArray?): String? {
         if (!Prefs.voiceLock(ctx)) return null
         val (c, self) = Prefs.voicePrint(ctx) ?: return null // not trained yet: allow
-        // A reel / video / song is playing: its sound says "Jarvis" too. Then only a clear match with the
+        // A reel / video / song is playing: its sound says "Ultron" too. Then only a clear match with the
         // owner's voice counts (no "too short" free pass, normal strictness).
         val media = (ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).isMusicActive
         if (media) {
             if (spk == null) {
-                Prefs.setVoiceLast(ctx, "Last 'Jarvis': media playing and no voice print, ignored")
+                Prefs.setVoiceLast(ctx, "Last 'Ultron': media playing and no voice print, ignored")
                 return "media"
             }
             val sc = cos(spk, c)
             val need = self * maxOf(0.72, when (Prefs.voiceStrict(ctx)) { "low" -> 0.6; "high" -> 0.85; else -> 0.72 })
-            Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "Last 'Jarvis' (media on): match %.2f, needed %.2f", sc, need))
+            Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "Last 'Ultron' (media on): match %.2f, needed %.2f", sc, need))
             return if (sc >= need) null else "media"
         }
-        // "Jarvis" said quickly/softly gives no voice print at all. Rejecting that made Jarvis ignore the owner
-        // very often, so let it through (a stranger also has to say the exact word "Jarvis").
+        // "Ultron" said quickly/softly gives no voice print at all. Rejecting that made Ultron ignore the owner
+        // very often, so let it through (a stranger also has to say the exact word "Ultron").
         if (spk == null) {
-            // too short to know who said it: ignore (letting these through made Jarvis wake for anyone)
-            Prefs.setVoiceLast(ctx, "Last 'Jarvis': too short to check, ignored")
+            // too short to know who said it: ignore (letting these through made Ultron wake for anyone)
+            Prefs.setVoiceLast(ctx, "Last 'Ultron': too short to check, ignored")
             return "no voice print"
         }
         val score = cos(spk, c)
         val factor = when (Prefs.voiceStrict(ctx)) { "low" -> 0.5; "high" -> 0.8; else -> 0.62 }
         val need = self * factor
-        Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "Last 'Jarvis': match %.2f, needed %.2f", score, need))
+        Prefs.setVoiceLast(ctx, String.format(java.util.Locale.US, "Last 'Ultron': match %.2f, needed %.2f", score, need))
         if (score < need) return "different voice"
         // Learns your voice over time (near/far, noise, tired voice): move the print a little toward this one.
         // BUG FIX: it used to learn from ANY accepted voice, so after a while it drifted toward other people in the

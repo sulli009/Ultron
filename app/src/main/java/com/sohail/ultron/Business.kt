@@ -392,7 +392,7 @@ object Daily {
 
     fun notify(ctx: Context, title: String, text: String, tap: PendingIntent? = null) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Jarvis daily", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Ultron daily", NotificationManager.IMPORTANCE_DEFAULT))
         val n = Notification.Builder(ctx, CHANNEL)
             .setContentTitle(title)
             .setContentText(text.lineSequence().firstOrNull() ?: text)

@@ -125,7 +125,7 @@ object Extras {
         val parts = time.split(":")
         val h = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: return "Give the alarm time as HH:mm (24-hour)."
         val m = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
-        val label = args.optString("label").ifBlank { "Jarvis alarm" }
+        val label = args.optString("label").ifBlank { "Ultron alarm" }
         val i = Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, h)
             .putExtra(AlarmClock.EXTRA_MINUTES, m)
@@ -162,7 +162,7 @@ object Extras {
             ?: return "How long should the timer be?"
         val i = Intent(AlarmClock.ACTION_SET_TIMER)
             .putExtra(AlarmClock.EXTRA_LENGTH, secs)
-            .putExtra(AlarmClock.EXTRA_MESSAGE, args.optString("label").ifBlank { "Jarvis timer" })
+            .putExtra(AlarmClock.EXTRA_MESSAGE, args.optString("label").ifBlank { "Ultron timer" })
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
@@ -297,7 +297,7 @@ object Extras {
                 ctx.startActivity(i)
             } catch (_: Exception) {
             }
-            return "Jarvis needs the 'Modify system settings' permission first. I opened that page: ask the user to turn it on, then try again."
+            return "Ultron needs the 'Modify system settings' permission first. I opened that page: ask the user to turn it on, then try again."
         }
         val cr = ctx.contentResolver
         val lv = level.lowercase(Locale.ROOT).trim()
@@ -318,7 +318,7 @@ object Extras {
         return "Brightness set to ${target * 100 / 255}%."
     }
 
-    /** Android no longer lets apps flip WiFi/Bluetooth directly, so open the panel and let Jarvis tap the switch. */
+    /** Android no longer lets apps flip WiFi/Bluetooth directly, so open the panel and let Ultron tap the switch. */
     fun connectivity(ctx: Context, what: String): String {
         val w = what.lowercase(Locale.ROOT)
         val intent = when {
@@ -370,7 +370,7 @@ object Extras {
                 ringer(AudioManager.RINGER_MODE_VIBRATE)
                 Prefs.setMonitorEnabled(ctx, false)
                 "Meeting mode on: phone on vibrate" + (if (ok) " and Do Not Disturb on (starred contacts can still call)." else
-                    ". Do Not Disturb needs notification access for Jarvis.")
+                    ". Do Not Disturb needs notification access for Ultron.")
             }
             "driving", "drive", "car" -> {
                 dnd(false)

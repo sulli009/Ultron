@@ -65,7 +65,7 @@ object VideoEditor {
 
     fun run(ctx: Context, a: JSONObject): String {
         val src = Attachments.lastVideoFile(ctx)
-        if (!src.exists()) return "No video to edit. Ask the user to attach a video with the + button (or share it to Jarvis) first."
+        if (!src.exists()) return "No video to edit. Ask the user to attach a video with the + button (or share it to Ultron) first."
         val request = a.optString("request").trim()
         val given = parseJson(a.optString("plan"))
         val key = Prefs.geminiKey(ctx).ifBlank { if (BuildConfig.FREE) Prefs.claudeKey(ctx) else "" }
@@ -76,7 +76,7 @@ object VideoEditor {
         } else {
             if (key.isBlank()) {
                 if (given != null) given
-                else return "Smart video editing (captions, best part, title) needs the free Gemini key in Jarvis settings."
+                else return "Smart video editing (captions, best part, title) needs the free Gemini key in Ultron settings."
             } else try {
                 planWithGemini(ctx, src, info, key, request, given)
             } catch (e: Exception) {
@@ -110,7 +110,7 @@ object VideoEditor {
         plan.optString("filter").takeIf { it.isNotBlank() && it != "none" }?.let { changes.add("$it look") }
         plan.optDouble("speed", 1.0).takeIf { Math.abs(it - 1.0) > 0.01 }?.let { changes.add("${fmt(it)}x speed") }
         if (plan.optBoolean("mute")) changes.add("muted")
-        return "Video edited and saved as \"$outName\" in Movies/Jarvis; it is shown in the chat (tap to play, long-press to share). " +
+        return "Video edited and saved as \"$outName\" in Movies/Ultron; it is shown in the chat (tap to play, long-press to share). " +
             "Changes: ${changes.joinToString(", ").ifBlank { "none" }}. " +
             plan.optString("summary").let { if (it.isNotBlank()) "Editor note: $it" else "" }
     }
@@ -295,7 +295,7 @@ Follow the user's exact instructions whenever they give any (captions text, time
             val v = ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, name)
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Jarvis")
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Ultron")
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v)

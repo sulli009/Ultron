@@ -16,7 +16,7 @@ import java.util.Locale
 
 /**
  * WhatsApp status: "is picture ko mere WhatsApp status par lagao" (now) or "rozana 4:22 par" (daily).
- * WhatsApp has no direct API for status, so Jarvis shares the picture to WhatsApp, picks "My status" in the
+ * WhatsApp has no direct API for status, so Ultron shares the picture to WhatsApp, picks "My status" in the
  * send-to list and presses Send with screen control (unlocking the phone first if needed).
  */
 object WaStatus {
@@ -72,7 +72,7 @@ object WaStatus {
         return h to min
     }
 
-    /** Copies the picture the user attached into the gallery (Pictures/Jarvis) so it is still there tomorrow. */
+    /** Copies the picture the user attached into the gallery (Pictures/Ultron) so it is still there tomorrow. */
     private fun keepImage(c: Context, id: Int): Uri? {
         val src = Attachments.lastImageFile(c)
         if (!src.exists() || Build.VERSION.SDK_INT < 29) return null
@@ -80,7 +80,7 @@ object WaStatus {
             val v = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, "status_$id.jpg")
                 put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Jarvis")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Ultron")
             }
             val uri = c.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return null
             c.contentResolver.openOutputStream(uri)?.use { out -> src.inputStream().use { it.copyTo(out) } }

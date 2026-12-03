@@ -15,7 +15,7 @@ import android.view.WindowManager
 import android.widget.TextView
 
 /**
- * Screen Share mode: while it is on, Jarvis keeps watching your screen. Every command ("Jarvis, isko like
+ * Screen Share mode: while it is on, Ultron keeps watching your screen. Every command ("Ultron, isko like
  * kar do", "ye kis ka number hai", "is video ko save karo") first looks at the screen and then just DOES it,
  * answering in a word or two ("Haan", "Ho gaya"). Videos and music keep playing: nothing is muted, and if
  * the speech recognizer paused them, they are started again right after.
@@ -29,7 +29,7 @@ object ScreenShare {
     private var lastUse = 0L
 
     /**
-     * On, unless it was forgotten: after 20 minutes with no command it switches itself off, so Jarvis doesn't
+     * On, unless it was forgotten: after 20 minutes with no command it switches itself off, so Ultron doesn't
      * stay in the quiet, look-at-the-screen-first mode by surprise.
      */
     fun isOn(ctx: Context): Boolean {
@@ -72,7 +72,7 @@ object ScreenShare {
 
     /**
      * Should this reply be spoken? With voice on: always. Silent mode: only when something went wrong,
-     * when Jarvis asks something back, when the user asked to be told out loud, or when it is a real answer
+     * when Ultron asks something back, when the user asked to be told out loud, or when it is a real answer
      * (more than a short "Ho gaya").
      */
     fun shouldSpeak(ctx: Context, heard: String, reply: String): Boolean {
@@ -179,7 +179,7 @@ object ScreenShare {
         input = null
     }
 
-    /** A small text box over any app: type a command about the screen, Jarvis does it. */
+    /** A small text box over any app: type a command about the screen, Ultron does it. */
     private fun openInput(app: Context) {
         if (input != null) return
         val d = app.resources.displayMetrics.density
@@ -208,13 +208,13 @@ object ScreenShare {
             closeInput(app)
             val svc = JarvisService.instance
             if (svc == null) {
-                android.widget.Toast.makeText(app, "Jarvis on nahi hai", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(app, "Ultron on nahi hai", android.widget.Toast.LENGTH_SHORT).show()
             } else svc.submitTyped(t)
         }
         edit.setOnEditorActionListener { _, _, _ -> send(); true }
         box.addView(edit, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         box.addView(TextView(app).apply {
-            text = "➤"; textSize = 20f; setTextColor(Color.rgb(70, 225, 255))
+            text = "➤"; textSize = 20f; setTextColor(Color.rgb(255, 70, 90))
             setPadding((10 * d).toInt(), 0, (8 * d).toInt(), 0)
             setOnClickListener { send() }
         })

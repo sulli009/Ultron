@@ -21,10 +21,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "Missed schedules": Jarvis keeps every WhatsApp text (and voice-note text) for 7 days and remembers every
+ * "Missed schedules": Ultron keeps every WhatsApp text (and voice-note text) for 7 days and remembers every
  * schedule it sent. The button finds people who asked for a schedule and never got one, shows them in a
  * list (car, value, down payment, years filled in, all editable), and sends only the ones the user ticks.
- * Messages that arrived while Jarvis was off are not known.
+ * Messages that arrived while Ultron was off are not known.
  */
 object MissedSchedules {
     private const val DAYS = 7
@@ -124,7 +124,7 @@ class MissedSchedulesActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(22), dp(16), dp(30)) }
-        setContentView(ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 10, 18)); addView(col) })
+        setContentView(ScrollView(this).apply { setBackgroundColor(Color.rgb(10, 9, 11)); addView(col) })
         build()
     }
 
@@ -148,7 +148,7 @@ class MissedSchedulesActivity : Activity() {
         })
         val list = MissedSchedules.scan(this)
         if (list.isEmpty()) {
-            col.addView(label("Koi missed darkhwast nahi mili. ✅\n(Jis waqt Jarvis band tha, us waqt ke messages yahan nahi hote.)", 14f, Color.rgb(170, 185, 205)))
+            col.addView(label("Koi missed darkhwast nahi mili. ✅\n(Jis waqt Ultron band tha, us waqt ke messages yahan nahi hote.)", 14f, Color.rgb(170, 185, 205)))
             return
         }
         val fmt = SimpleDateFormat("d MMM, h:mm a", Locale.US)
@@ -157,7 +157,7 @@ class MissedSchedulesActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(14).toFloat(); setColor(Color.rgb(10, 19, 32)); setStroke(dp(1), Color.rgb(26, 58, 86))
+                    cornerRadius = dp(14).toFloat(); setColor(Color.rgb(20, 18, 21)); setStroke(dp(1), Color.rgb(64, 38, 44))
                 }
             }
             val cb = CheckBox(this).apply {

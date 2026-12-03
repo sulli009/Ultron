@@ -138,7 +138,7 @@ object CarSchedule {
     /** Finds the car; returns null plus a hint when it is unknown or ambiguous. */
     fun find(ctx: Context, query: String): Pair<Car?, String> {
         val all = cars(ctx)
-        if (all.isEmpty()) return null to "The car price list is empty. Ask the user to add cars in Jarvis settings."
+        if (all.isEmpty()) return null to "The car price list is empty. Ask the user to add cars in Ultron settings."
         val q = norm(query)
         all.firstOrNull { norm(it.name) == q }?.let { return it to "" }
         val words = query.lowercase(Locale.ROOT).split(Regex("\\s+")).map { norm(it) }.filter { it.isNotEmpty() }
@@ -273,7 +273,7 @@ object CarSchedule {
         val summary = (if (ruleNote.isNotBlank()) "$ruleNote " else "") + "${car.name}: price ${rs(car.price)}, ${String.format(Locale.US, "%.1f", dp * 100).removeSuffix(".0")}% down ${rs(r.dp)}, " +
             "finance ${rs(r.finance)}, $years years at ${pct(r.pricing)}. Monthly installment ${rs(r.installment.toDouble())}, " +
             "first year total monthly ${rs(r.total(1).toDouble())}. Upfront payment ${rs(r.upfront)}. " +
-            "Picture saved in Pictures/Jarvis."
+            "Picture saved in Pictures/Ultron."
 
         val sendTo = args.optString("send_to").trim()
         WorkLog.add(ctx, "schedule", "${car.name} ${(dp * 100).toInt()}% / $years yrs" + (if (sendTo.isNotEmpty()) " -> $sendTo" else ""))
@@ -392,7 +392,7 @@ object CarSchedule {
         val uri = save(ctx, bmp, "Compare_${norm(car.name)}.png") ?: return "Could not save the picture."
         val sendTo = args.optString("send_to").trim()
         WorkLog.add(ctx, "schedule", "${car.name} comparison" + (if (sendTo.isNotEmpty()) " -> $sendTo" else ""))
-        val summary = "${car.name} comparison made (${dps.joinToString("/") { "${(it * 100).toInt()}%" }} down, ${yrs.joinToString("/")} years). Saved in Pictures/Jarvis."
+        val summary = "${car.name} comparison made (${dps.joinToString("/") { "${(it * 100).toInt()}%" }} down, ${yrs.joinToString("/")} years). Saved in Pictures/Ultron."
         if (sendTo.isNotEmpty()) return summary + " " + sendWhatsApp(ctx, uri, sendTo, "${car.name} - installment options")
         if (args.optString("open").trim().lowercase(Locale.ROOT) in listOf("true", "yes", "1")) {
             try {
@@ -622,7 +622,7 @@ object CarSchedule {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Jarvis")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Ultron")
             }
             val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
             ctx.contentResolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }

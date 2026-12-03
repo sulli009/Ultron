@@ -65,7 +65,7 @@ object PinVault {
 }
 
 /**
- * Unlocks the phone for Jarvis's own tasks by typing the saved PIN on the lock screen with screen control,
+ * Unlocks the phone for Ultron's own tasks by typing the saved PIN on the lock screen with screen control,
  * and locks it again afterwards. A wrong entry (missed tap) is cleared and retried, at most 3 tries,
  * then it pauses for 15 minutes (to stay away from the phone's lock-out timer).
  */
@@ -113,12 +113,12 @@ object Unlocker {
             return false
         }
         val svc = JarvisAccessibilityService.instance ?: run {
-            // The phone (battery saver / cleaner) switched Jarvis's screen control off: the usual reason it stops.
-            lastReport = "Locked, Jarvis screen control (Accessibility) was switched off by the phone ($why)."
+            // The phone (battery saver / cleaner) switched Ultron's screen control off: the usual reason it stops.
+            lastReport = "Locked, Ultron screen control (Accessibility) was switched off by the phone ($why)."
             val open = android.app.PendingIntent.getActivity(c, 7301,
                 Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 android.app.PendingIntent.FLAG_IMMUTABLE)
-            Daily.notify(c, "Auto-unlock band: screen control off", "Phone ne Jarvis ka Accessibility band kar diya. Dabayein aur Jarvis on karein.", open)
+            Daily.notify(c, "Auto-unlock band: screen control off", "Phone ne Ultron ka Accessibility band kar diya. Dabayein aur Ultron on karein.", open)
             return false
         }
         val deadline = System.currentTimeMillis() + 3 * 60_000
@@ -135,13 +135,13 @@ object Unlocker {
         }
         val reason = lastReport
         lastReport = "Could not unlock ($why). $reason"
-        Daily.notify(c, "Jarvis phone unlock nahi kar saka", lastReport)
+        Daily.notify(c, "Ultron phone unlock nahi kar saka", lastReport)
         return false
     }
 
     /** One full unlock round: wake, find the pad, type the PIN up to 3 times. */
     private fun unlockRound(c: Context, km: KeyguardManager, svc: AccessibilityService, pin: String, why: String): Boolean {
-        // 1) wake the screen (some phones ignore the activity's turn-screen-on when Jarvis is in the background)
+        // 1) wake the screen (some phones ignore the activity's turn-screen-on when Ultron is in the background)
         try {
             @Suppress("DEPRECATION")
             c.getSystemService(PowerManager::class.java).newWakeLock(
@@ -269,7 +269,7 @@ object Unlocker {
         return false
     }
 
-    /** Locks the phone again if Jarvis was the one who unlocked it. */
+    /** Locks the phone again if Ultron was the one who unlocked it. */
     fun relockIfWeUnlocked() {
         if (!weUnlocked) return
         weUnlocked = false
@@ -366,7 +366,7 @@ object Unlocker {
 
     /**
      * BUG FIX: some lock screens (XOS after an update, or when the screen just woke) don't show their keys to
-     * screen control for a while, so Jarvis "couldn't find the PIN pad". It now remembers where each key was the
+     * screen control for a while, so Ultron "couldn't find the PIN pad". It now remembers where each key was the
      * last time and taps that spot.
      */
     private fun tapSaved(svc: AccessibilityService, d: Char): Boolean {
@@ -380,7 +380,7 @@ object Unlocker {
     private fun knowsPad(svc: AccessibilityService) =
         svc.getSharedPreferences("jarvis_unlock_keys", Context.MODE_PRIVATE).all.keys.containsAll(listOf("0","1","2","3","4","5","6","7","8","9"))
 
-    /** True right after Jarvis itself unlocked the phone. */
+    /** True right after Ultron itself unlocked the phone. */
     fun justUnlocked() = weUnlocked
 
     /** The user unlocked the phone themselves: the saved PIN state is fine again, allow auto-unlock. */

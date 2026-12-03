@@ -29,16 +29,16 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     // Gemini-style dark theme.
-    private val bg = Color.rgb(5, 10, 18)
-    private val surface = Color.rgb(10, 19, 32)
-    private val surfaceLight = Color.rgb(17, 31, 50)
+    private val bg = Color.rgb(10, 9, 11)
+    private val surface = Color.rgb(20, 18, 21)
+    private val surfaceLight = Color.rgb(32, 29, 33)
     private val ink = Color.rgb(236, 236, 240)
     private val muted = Color.rgb(154, 160, 172)
-    private val accent = Color.rgb(40, 190, 240)
-    private val accent2 = Color.rgb(160, 110, 240)
+    private val accent = Color.rgb(230, 40, 62)
+    private val accent2 = Color.rgb(170, 176, 188)
     private val good = Color.rgb(70, 196, 128)
     private val bad = Color.rgb(235, 100, 100)
-    private val line = Color.rgb(26, 58, 86)
+    private val line = Color.rgb(64, 38, 44)
 
     private lateinit var claudeKey: EditText
     private lateinit var language: EditText
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
             (if (last.isNotBlank()) "\n$last" else "")
     }
 
-    /** Records "Jarvis" 5 times with the offline detector and saves the user's voice print. */
+    /** Records "Ultron" 5 times with the offline detector and saves the user's voice print. */
     private fun trainVoice() {
         if (training) return
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -163,7 +163,7 @@ class MainActivity : Activity() {
             var failed = false
             while (prints.size < 8 && tries < 18) {
                 tries++
-                runOnUiThread { voiceStatus.text = "🎙 Say \"Jarvis\" clearly… (${prints.size + 1}/8)" }
+                runOnUiThread { voiceStatus.text = "🎙 Say \"Ultron\" clearly… (${prints.size + 1}/8)" }
                 val d = ww.listen({ false }, withVoice = true, maxMs = 8000)
                 if (d.code == WakeWord.UNAVAILABLE) { failed = true; break }
                 if (d.code == WakeWord.HEARD && d.spk != null) {
@@ -183,8 +183,8 @@ class MainActivity : Activity() {
                 if (ok) voiceSwitch.isChecked = true
                 refreshVoiceStatus()
                 if (!ok) voiceStatus.text = if (failed) "The offline detector isn't available on this phone." else
-                    "Couldn't hear \"Jarvis\" clearly enough. Try again in a quiet place."
-                toast(if (ok) "Voice trained. Jarvis will only answer you." else "Training did not finish")
+                    "Couldn't hear \"Ultron\" clearly enough. Try again in a quiet place."
+                toast(if (ok) "Voice trained. Ultron will only answer you." else "Training did not finish")
                 if (wasRunning) startForegroundService(Intent(this, JarvisService::class.java))
             }
         }.start()
@@ -282,18 +282,32 @@ class MainActivity : Activity() {
         window.navigationBarColor = surface
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
+        // First open: Ultron and Jarvis must not run together (both use the mic and both would answer WhatsApp).
+        val firstRun = getSharedPreferences("ultron_first_run", MODE_PRIVATE)
+        if (!firstRun.getBoolean("jarvis_notice", false)) {
+            window.decorView.post {
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Ultron aur Jarvis")
+                    .setMessage("Ultron aur Jarvis ek saath on na karein. Dono mic istemal karte hain aur dono WhatsApp ka jawab dene lagenge (dugne jawab).\n\nUltron chalane se pehle Jarvis band kar dein (Jarvis app mein Stop).")
+                    .setPositiveButton("Samajh gaya") { _, _ -> firstRun.edit().putBoolean("jarvis_notice", true).apply() }
+                    .setCancelable(false)
+                    .show()
+            }
+        }
+
         // ---------- Home page ----------
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(22), dp(16), dp(20))
         }
 
-        // Greeting, Gemini-style
+        // Ultron wordmark
         col.addView(TextView(this).apply {
-            text = "Jarvis"
+            text = "◆ ULTRON"
             textSize = 15f
-            setTextColor(muted)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            letterSpacing = 0.35f
+            setTextColor(accent)
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         })
         greeting = TextView(this).apply {
             text = "What can I help with?"
@@ -303,7 +317,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(6), 0, dp(4))
         }
         col.addView(greeting)
-        // What Jarvis's ears are doing: whose voice it accepts and why it last woke / stayed quiet.
+        // What Ultron's ears are doing: whose voice it accepts and why it last woke / stayed quiet.
         earStatus = TextView(this).apply {
             textSize = 13.5f
             setPadding(dp(12), dp(9), dp(12), dp(9))
@@ -320,7 +334,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(6), dp(14), dp(6))
         }
         top.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(10, 16, 30), surface)
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(32, 12, 16), surface)
         ).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), line) }
         top.addView(ParticleOrb(this).apply { setOnClickListener { talkToJarvis() } },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(290)))
@@ -331,18 +345,15 @@ class MainActivity : Activity() {
         }, spaced(top = 2))
 
         // Quick action tiles: 3 per row, icon + title + small hint
+        // Only a few tiles: everything else is just said or typed to Ultron (its brain picks the right tool).
         val tiles = listOf(
             Triple("🚗", "Schedule", "Car finance") to "Alto VXR ka 30% mein 5 saal ka schedule bana ke dikhao",
-            Triple("☀", "Briefing", "Aaj ka din") to "Good morning Jarvis, briefing do",
-            Triple("🎙", "Live", "Lagatar baat") to "LIVE_OPEN",
             Triple("💼", "Financing", "EMI, docs, cases") to "FINANCE_OPEN",
-            Triple("📝", "Notes", "To-do list") to "Meri notes aur to-do list sunao",
-            Triple("⏰", "Reminders", "Kya yaad rakhna hai") to "Mere reminders batao",
-            Triple("🖥", "Screen share", "On / off") to "SHARE_TOGGLE",
+            Triple("🎙", "Live", "Lagatar baat") to "LIVE_OPEN",
             Triple("📋", "Missed", "Rehe hue schedules") to "MISSED_OPEN",
         )
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        tiles.chunked(3).forEach { row ->
+        tiles.chunked(2).forEach { row ->
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.forEach { (info, cmd) ->
                 r.addView(LinearLayout(this).apply {
@@ -377,7 +388,7 @@ class MainActivity : Activity() {
                                 ScreenShare.set(this@MainActivity, on)
                                 if (on && !JarvisService.running) toggleJarvis()
                                 toast(
-                                    if (on) "Screen share ON: video chalti rahegi, \"Jarvis\" bol kar kaam batayein"
+                                    if (on) "Screen share ON: video chalti rahegi, \"Ultron\" bol kar kaam batayein"
                                     else "Screen share OFF"
                                 )
                                 mainButton.postDelayed({ ScreenShare.refreshBadge(this@MainActivity) }, 1800)
@@ -411,7 +422,7 @@ class MainActivity : Activity() {
             if (on) {
                 if (!granted(Manifest.permission.CAMERA)) { askPermissions(); return@setOnClickListener }
                 if (JarvisAccessibilityService.instance == null) {
-                    toast("Pehle Jarvis ka screen control (Accessibility) on karein")
+                    toast("Pehle Ultron ka screen control (Accessibility) on karein")
                     return@setOnClickListener
                 }
                 Prefs.setHandMode(this, true)
@@ -424,8 +435,8 @@ class MainActivity : Activity() {
             hand.postDelayed({ paintHand() }, 400)
         }
         top.addView(hand, spaced(top = 8))
-        // Two clear buttons: talk to Jarvis by voice (keeps the conversation going), and switch Jarvis on/off.
-        val talk = primary("🎙  Jarvis se baat karein") { talkToJarvis() }
+        // Two clear buttons: talk to Ultron by voice (keeps the conversation going), and switch Ultron on/off.
+        val talk = primary("🎙  Ultron se baat karein") { talkToJarvis() }
         mainButton = Button(this).apply {
             textSize = 14f
             isAllCaps = false
@@ -558,7 +569,7 @@ class MainActivity : Activity() {
         addRow(setup, "Phone state (notes after calls)", { granted(Manifest.permission.READ_PHONE_STATE) }) { askPermissions() }
         addRow(setup, "Call log (missed calls)", { granted(Manifest.permission.READ_CALL_LOG) }) { askPermissions() }
         addRow(setup, "Camera (\"dekho samne kya hai\")", { granted(Manifest.permission.CAMERA) }) { askPermissions() }
-        addRow(setup, "Jarvis call screen (full screen, also when screen is off)", { JarvisCall.fullScreenAllowed(this) }) {
+        addRow(setup, "Ultron call screen (full screen, also when screen is off)", { JarvisCall.fullScreenAllowed(this) }) {
             try {
                 if (Build.VERSION.SDK_INT >= 34) startActivity(
                     Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:$packageName"))
@@ -607,7 +618,7 @@ class MainActivity : Activity() {
             }
         }
         var settings = section(settingsCol, "👤", "General")
-        settings.addView(small("Your name (Jarvis greets you with it)"), spaced(top = 8))
+        settings.addView(small("Your name (Ultron greets you with it)"), spaced(top = 8))
         nameField = field { setText(Prefs.userName(this@MainActivity)); hint = "e.g. Sohail"; setHintTextColor(muted) }
         settings.addView(nameField, spaced(top = 6))
         settings.addView(small("Home city (for weather in the briefing)"), spaced(top = 14))
@@ -637,27 +648,27 @@ class MainActivity : Activity() {
         settings.addView(switchRow("Confirm before calls/SMS", Prefs.confirmCallsSms(this)) { confirmSwitch = it }, spaced(top = 16))
         settings.addView(switchRow("Live chat (keeps listening after each answer)", Prefs.liveChat(this)) { liveSwitch = it }, spaced(top = 14))
         settings.addView(switchRow("Screen share: speak replies (off = silent, text + vibration)", Prefs.screenShareVoice(this)) { shareVoiceSwitch = it }, spaced(top = 14))
-        settings.addView(small("Talk back and forth like a phone call. Say \"bas\" or \"shukriya\" to end, or just stay quiet. Say \"screen share karo\" and Jarvis looks at your screen while you talk."), spaced(top = 4))
+        settings.addView(small("Talk back and forth like a phone call. Say \"bas\" or \"shukriya\" to end, or just stay quiet. Say \"screen share karo\" and Ultron looks at your screen while you talk."), spaced(top = 4))
         settings.addView(switchRow("Iron Man style (calls you Sir)", Prefs.personality(this)) { personalitySwitch = it }, spaced(top = 14))
         settings.addView(switchRow("Emotional character (moods, remembers your days, always obeys)", Prefs.emotional(this)) { emotionalSwitch = it }, spaced(top = 14))
-        settings.addView(switchRow("Reminders ring like a Jarvis phone call", Prefs.reminderCall(this)) { reminderCallSwitch = it }, spaced(top = 14))
-        settings.addView(switchRow("Jarvis calls me for important things (urgent/VIP messages, repeated missed calls, low battery)", Prefs.jarvisCallsMe(this)) { callsMeSwitch = it }, spaced(top = 14))
+        settings.addView(switchRow("Reminders ring like a Ultron phone call", Prefs.reminderCall(this)) { reminderCallSwitch = it }, spaced(top = 14))
+        settings.addView(switchRow("Ultron calls me for important things (urgent/VIP messages, repeated missed calls, low battery)", Prefs.jarvisCallsMe(this)) { callsMeSwitch = it }, spaced(top = 14))
         settings.addView(switchRow("Morning briefing after the alarm", Prefs.briefingAfterAlarm(this)) { briefSwitch = it }, spaced(top = 14))
         settings.addView(switchRow("Offer a note after every call", Prefs.callNotes(this)) { callNoteSwitch = it }, spaced(top = 14))
-        settings.addView(small("Needs the Phone permission (Setup). Jarvis must be running."), spaced(top = 4))
+        settings.addView(small("Needs the Phone permission (Setup). Ultron must be running."), spaced(top = 4))
         settings.addView(switchRow("Evening work report (7 PM)", Prefs.dailyReport(this)) { reportSwitch = it }, spaced(top = 14))
         settings.addView(switchRow("Namaz reminders", Prefs.namazReminders(this)) { namazSwitch = it }, spaced(top = 14))
         settings.addView(small("Times for your home city (Karachi method, Hanafi Asr), spoken at each prayer time."), spaced(top = 4))
-        settings.addView(switchRow("Offline \"Jarvis\" detector (no beep)", Prefs.offlineWake(this)) { offlineSwitch = it }, spaced(top = 14))
-        settings.addView(small("The phone itself listens for \"Jarvis\", without internet and without any beep. Google's mic only starts after you say Jarvis (one short beep = I'm listening). Turn off to use the old way."), spaced(top = 4))
+        settings.addView(switchRow("Offline \"Ultron\" detector (no beep)", Prefs.offlineWake(this)) { offlineSwitch = it }, spaced(top = 14))
+        settings.addView(small("The phone itself listens for \"Ultron\", without internet and without any beep. Google's mic only starts after you say Ultron (one short beep = I'm listening). Turn off to use the old way."), spaced(top = 4))
         settings.addView(switchRow("Hide the mic beep (old way)", Prefs.hideBeep(this)) { beepSwitch = it }, spaced(top = 14))
-        settings.addView(small("Mutes media and touch sounds only while Jarvis waits for its name. Calls and notifications still ring; media comes back as soon as you play something."), spaced(top = 4))
+        settings.addView(small("Mutes media and touch sounds only while Ultron waits for its name. Calls and notifications still ring; media comes back as soon as you play something."), spaced(top = 4))
         settings.addView(switchRow("Strong beep hiding", Prefs.hideBeepStrong(this)) { beepStrongSwitch = it }, spaced(top = 12))
         settings.addView(small("Only if you still hear the beep: also silences notification sounds while waiting (calls still ring)."), spaced(top = 4))
 
         // ---- Voice lock ----
         settings = section(settingsCol, "🎙", "Only my voice")
-        settings.addView(small("Teach Jarvis your voice: say \"Jarvis\" 5 times. Then, with the lock on, Jarvis only wakes up for you and ignores everyone else (TV, people around you)."), spaced(top = 6))
+        settings.addView(small("Teach Ultron your voice: say \"Ultron\" 5 times. Then, with the lock on, Ultron only wakes up for you and ignores everyone else (TV, people around you)."), spaced(top = 6))
         voiceStatus = TextView(this).apply { textSize = 14f; setTextColor(ink) }
         settings.addView(voiceStatus, spaced(top = 10))
         settings.addView(primary("Train my voice") { trainVoice() }, spaced(top = 12))
@@ -710,7 +721,7 @@ class MainActivity : Activity() {
             spaced(top = 8)
         )
         settings.addView(
-            small("Off = Jarvis reads messages silently and only saves them in Chat (schedule requests are still answered automatically). On = it also speaks them."),
+            small("Off = Ultron reads messages silently and only saves them in Chat (schedule requests are still answered automatically). On = it also speaks them."),
             spaced(top = 4)
         )
 
@@ -718,7 +729,7 @@ class MainActivity : Activity() {
         vipField = field { setText(Prefs.vipContacts(this@MainActivity)); hint = "e.g. Wife, Boss, Ammi"; setHintTextColor(muted) }
         settings.addView(vipField, spaced(top = 6))
         settings.addView(switchRow("Alert me for urgent messages", Prefs.urgentAlerts(this)) { urgentSwitch = it }, spaced(top = 14))
-        settings.addView(small("Words like urgent, accident, hospital, jaldi call karo: Jarvis speaks and shows a loud notification even when messages are silent."), spaced(top = 4))
+        settings.addView(small("Words like urgent, accident, hospital, jaldi call karo: Ultron speaks and shows a loud notification even when messages are silent."), spaced(top = 4))
         settings.addView(sectionTitle("Missed calls"), spaced(top = 18))
         settings.addView(switchRow("WhatsApp the caller when I miss a call", Prefs.missedReply(this)) { missedSwitch = it }, spaced(top = 8))
         missedMsgField = field {
@@ -742,7 +753,7 @@ class MainActivity : Activity() {
             spaced(top = 8)
         )
         settings.addView(
-            small("Needs notification access (setup above). With a Claude key, Jarvis writes a short reply itself; " +
+            small("Needs notification access (setup above). With a Claude key, Ultron writes a short reply itself; " +
                 "without one, it sends the message below as-is."),
             spaced(top = 4)
         )
@@ -759,7 +770,7 @@ class MainActivity : Activity() {
 
         settings = section(settingsCol, "🚗", "Car finance schedule")
         settings.addView(
-            small("Say: \"Jarvis, Alto VXR ka 30% mein 5 saal ka schedule bana ke Ahmed ko WhatsApp kar do\". " +
+            small("Say: \"Ultron, Alto VXR ka 30% mein 5 saal ka schedule bana ke Ahmed ko WhatsApp kar do\". " +
                 "Car price list, one per line as Name = Price:"),
             spaced(top = 6)
         )
@@ -793,31 +804,31 @@ class MainActivity : Activity() {
             spaced(top = 14)
         )
         settings.addView(
-            small("Needs WhatsApp notification access and Screen control on, and the phone unlocked, so Jarvis can press Send."),
+            small("Needs WhatsApp notification access and Screen control on, and the phone unlocked, so Ultron can press Send."),
             spaced(top = 4)
         )
         settings.addView(
             switchRow("Auto-make the average sheet when someone sends a statement", Prefs.statementAutoSend(this)) { statementSwitch = it },
             spaced(top = 14)
         )
-        settings.addView(small("When a customer sends a bank statement PDF on WhatsApp, Jarvis reads it and sends back the 6-month average Excel. Needs 'All files access'. Password-protected PDFs won't work; ask for an unlocked copy."), spaced(top = 4))
+        settings.addView(small("When a customer sends a bank statement PDF on WhatsApp, Ultron reads it and sends back the 6-month average Excel. Needs 'All files access'. Password-protected PDFs won't work; ask for an unlocked copy."), spaced(top = 4))
         settings.addView(switchRow("Check car prices online every Monday", Prefs.priceWatch(this)) { priceSwitch = it }, spaced(top = 14))
-        settings.addView(small("Jarvis searches the web and tells you which prices changed. Nothing changes until you say yes."), spaced(top = 4))
+        settings.addView(small("Ultron searches the web and tells you which prices changed. Nothing changes until you say yes."), spaced(top = 4))
 
         settings = section(settingsCol, "🔓", "Auto-unlock")
-        settings.addView(small("For important tasks (sending a schedule, missed-call messages, scheduled WhatsApps, or something you ask by voice) Jarvis types your PIN on the lock screen, does the job and locks the phone again. Works with a number PIN only (not a pattern)."), spaced(top = 6))
-        settings.addView(small("⚠️ Your PIN is stored on this phone, encrypted with Android Keystore (never in backups). While Jarvis works, the phone is unlocked for a few seconds."), spaced(top = 8))
-        settings.addView(switchRow("Let Jarvis unlock the phone", Prefs.autoUnlock(this)) { autoUnlockSwitch = it }, spaced(top = 12))
+        settings.addView(small("For important tasks (sending a schedule, missed-call messages, scheduled WhatsApps, or something you ask by voice) Ultron types your PIN on the lock screen, does the job and locks the phone again. Works with a number PIN only (not a pattern)."), spaced(top = 6))
+        settings.addView(small("⚠️ Your PIN is stored on this phone, encrypted with Android Keystore (never in backups). While Ultron works, the phone is unlocked for a few seconds."), spaced(top = 8))
+        settings.addView(switchRow("Let Ultron unlock the phone", Prefs.autoUnlock(this)) { autoUnlockSwitch = it }, spaced(top = 12))
         pinField = field {
             hint = if (PinVault.isSet(this@MainActivity)) "PIN saved ✓ (type a new one to change)" else "Your phone PIN (numbers)"
             setHintTextColor(muted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         settings.addView(pinField, spaced(top = 8))
-        settings.addView(small("Needs Screen control on. Test: lock the phone and ask Jarvis (by voice) to open WhatsApp."), spaced(top = 4))
+        settings.addView(small("Needs Screen control on. Test: lock the phone and ask Ultron (by voice) to open WhatsApp."), spaced(top = 4))
 
         settings = section(settingsCol, "💾", "Backup")
-        settings.addView(small("Saves settings, car list, leads, notes, reminders and chat to Downloads/Jarvis (API keys are not included). Restore it after changing phones or reinstalling."), spaced(top = 6))
+        settings.addView(small("Saves settings, car list, leads, notes, reminders and chat to Downloads/Ultron (API keys are not included). Restore it after changing phones or reinstalling."), spaced(top = 6))
         settings.addView(primary("Backup now") {
             val appCtx = applicationContext
             Thread { val r = Backup.export(appCtx); runOnUiThread { toast(r.take(120)) } }.start()
@@ -830,13 +841,13 @@ class MainActivity : Activity() {
 
         settings = section(settingsCol, "🧩", "Advanced (optional)")
         geminiField = field { setText(Prefs.geminiKey(this@MainActivity)); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
-        if (!BuildConfig.FREE) { // in Jarvis Free the Gemini key is already the main key in General
+        if (!BuildConfig.FREE) { // in Ultron Free the Gemini key is already the main key in General
             settings.addView(sectionTitle("Voice notes to text (free)"), spaced(top = 8))
             settings.addView(small("Free Google Gemini key from aistudio.google.com → Get API key. Makes WhatsApp voice notes turn into text reliably (Urdu + English)."), spaced(top = 6))
             settings.addView(geminiField, spaced(top = 6))
         }
         settings.addView(sectionTitle("ElevenLabs awaaz"), spaced(top = 18))
-        settings.addView(small("elevenlabs.io → Developers → API Keys se key yahan paste karein. Jarvis isi awaaz mein bolega; internet na ho ya credits khatam hon to phone ki awaaz."), spaced(top = 6))
+        settings.addView(small("elevenlabs.io → Developers → API Keys se key yahan paste karein. Ultron isi awaaz mein bolega; internet na ho ya credits khatam hon to phone ki awaaz."), spaced(top = 6))
         settings.addView(switchRow("ElevenLabs awaaz istemal karo", Prefs.elevenOn(this)) { elevenSwitch = it }, spaced(top = 8))
         elevenKeyField = field { setText(Prefs.elevenKey(this@MainActivity)); hint = "ElevenLabs API key"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
         settings.addView(elevenKeyField, spaced(top = 6))
@@ -851,7 +862,7 @@ class MainActivity : Activity() {
             Prefs.clearElevenOut(this)
             val appC = applicationContext
             Thread {
-                val ok = ElevenVoice.speakAndWait(appC, "Assalam o alaikum. Main Jarvis hoon, aap ki khidmat mein haazir.")
+                val ok = ElevenVoice.speakAndWait(appC, "Assalam o alaikum. Main Ultron hoon, aap ki khidmat mein haazir.")
                 runOnUiThread { toast(if (ok) "ElevenLabs awaaz chal gayi" else "Nahi chali: ${ElevenVoice.lastError.take(140)}") }
             }.start()
         }, spaced(top = 8))
@@ -905,7 +916,7 @@ class MainActivity : Activity() {
         bar.addView(iconButton("＋") { pickFile() })
         textCmd = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            hint = "Ask Jarvis"
+            hint = "Ask Ultron"
             setHintTextColor(muted)
             setTextColor(ink)
             textSize = 16f
@@ -981,7 +992,7 @@ class MainActivity : Activity() {
         handleShare(intent)
     }
 
-    /** A PDF / picture shared to Jarvis from WhatsApp, Files etc. arrives as an attachment in the chat. */
+    /** A PDF / picture shared to Ultron from WhatsApp, Files etc. arrives as an attachment in the chat. */
     private fun handleShare(i: Intent?) {
         if (i?.action != Intent.ACTION_SEND) return
         @Suppress("DEPRECATION")
@@ -1103,7 +1114,7 @@ class MainActivity : Activity() {
             try { rec.destroy() } catch (_: Exception) {}
             if (dictRec === rec) dictRec = null
             micBtn?.background = shape(surfaceLight, 23)
-            textCmd.hint = "Ask Jarvis"
+            textCmd.hint = "Ask Ultron"
         }
         rec.setRecognitionListener(object : android.speech.RecognitionListener {
             override fun onPartialResults(b: Bundle?) {
@@ -1321,7 +1332,7 @@ class MainActivity : Activity() {
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.CAMERA
         )
-        if (Build.VERSION.SDK_INT >= 28) list.add(Manifest.permission.ANSWER_PHONE_CALLS) // Jarvis ends his own automatic calls
+        if (Build.VERSION.SDK_INT >= 28) list.add(Manifest.permission.ANSWER_PHONE_CALLS) // Ultron ends his own automatic calls
         if (Build.VERSION.SDK_INT >= 33) {
             list.add(Manifest.permission.POST_NOTIFICATIONS)
             list.add(Manifest.permission.READ_MEDIA_IMAGES) // pick up pictures saved from the Gemini app
@@ -1340,13 +1351,13 @@ class MainActivity : Activity() {
     private fun pickCharacter() {
         val names = arrayOf(
             "Simple assistant",
-            "Iron Man Jarvis (calls you Sir)",
+            "Iron Man Ultron (calls you Sir)",
             "Emotional character (moods + remembers your days, always obeys)",
             "Emotional + Iron Man"
         )
         val cur = (if (Prefs.emotional(this@MainActivity)) 2 else 0) + (if (Prefs.personality(this@MainActivity)) 1 else 0)
         android.app.AlertDialog.Builder(this@MainActivity)
-            .setTitle("Jarvis character")
+            .setTitle("Ultron character")
             .setSingleChoiceItems(names, cur) { d, which ->
                 Prefs.setEmotional(this@MainActivity, which >= 2)
                 Prefs.setPersonality(this@MainActivity, which % 2 == 1)
@@ -1357,12 +1368,12 @@ class MainActivity : Activity() {
             }
             .setNeutralButton("Forget my notes") { _, _ ->
                 JarvisMood.clearNotes(this@MainActivity)
-                toast("Jarvis's notes about your days are cleared")
+                toast("Ultron's notes about your days are cleared")
             }
             .show()
     }
 
-    /** Opens a voice conversation with Jarvis that keeps going until the user says "bas" or stays quiet. */
+    /** Opens a voice conversation with Ultron that keeps going until the user says "bas" or stays quiet. */
     private fun talkToJarvis() {
         if (!granted(Manifest.permission.RECORD_AUDIO)) { askPermissions(); return }
         if (JarvisService.running) {
@@ -1390,7 +1401,7 @@ class MainActivity : Activity() {
             return
         }
         startForegroundService(Intent(this, JarvisService::class.java))
-        toast("Starting. Say \"Jarvis\"")
+        toast("Starting. Say \"Ultron\"")
         mainButton.postDelayed({ refresh() }, 1500)
     }
 
@@ -1438,7 +1449,7 @@ class MainActivity : Activity() {
                 textClient!!.personality = Prefs.personality(appCtx)
                 textClient!!.appCtx = appCtx
                 JarvisState.mode = "thinking"
-                // Keep the conversation going (answers to Jarvis's own questions), fresh after 15 min or when long.
+                // Keep the conversation going (answers to Ultron's own questions), fresh after 15 min or when long.
                 textClient!!.freshen()
                 Media.begin()
                 textClient!!.ask(askText, textTools!!, true, block)
@@ -1526,7 +1537,7 @@ class MainActivity : Activity() {
     private lateinit var replyChip: TextView
 
     private fun setReply(text: String, mine: Boolean) {
-        replyTo = (if (mine) "my earlier message" else "your (Jarvis's) earlier message") + ": \"" + text.take(600) + "\""
+        replyTo = (if (mine) "my earlier message" else "your (Ultron's) earlier message") + ": \"" + text.take(600) + "\""
         replyChip.text = "↩  " + text.replace("\n", " ").take(70) + (if (text.length > 70) "…" else "") + "   ×"
         replyChip.visibility = View.VISIBLE
         textCmd.requestFocus()
@@ -1546,7 +1557,7 @@ class MainActivity : Activity() {
             textSize = 15f
             setTextColor(ink)
             // readable: white on deep blue (the old bright cyan made white text hard to read)
-            background = shape(if (mine) Color.rgb(22, 86, 160) else surfaceLight, 18, if (mine) null else line)
+            background = shape(if (mine) Color.rgb(120, 18, 34) else surfaceLight, 18, if (mine) null else line)
             setTextColor(Color.WHITE.takeIf { mine } ?: ink)
             setLineSpacing(0f, 1.12f)
             setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -1567,7 +1578,7 @@ class MainActivity : Activity() {
         val longPress = Runnable {
             if (!swiping) {
                 val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("Jarvis", text))
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Ultron", text))
                 toast("Copied")
             }
         }
@@ -1610,7 +1621,7 @@ class MainActivity : Activity() {
         chatBox.removeAllViews()
         val items = ChatLog.entries(this)
         if (items.isEmpty() && !textBusy) {
-            chatBox.addView(small("No messages yet. Say \"Jarvis\" or type below."))
+            chatBox.addView(small("No messages yet. Say \"Ultron\" or type below."))
         }
         val recent = items.takeLast(60)
         if (items.size > recent.size) {
@@ -1648,7 +1659,7 @@ class MainActivity : Activity() {
         val trained = Prefs.voicePrint(this) != null && Prefs.voiceLock(this)
         val last = Prefs.voiceLast(this)
         earStatus.text = if (trained) "Sirf aap ki awaaz par jaagta hai" + (if (last.isNotBlank()) "\n$last" else "")
-            else "Abhi koi bhi \"Jarvis\" bol kar jaga sakta hai. Apni awaaz sikhane ke liye yahan dabayein"
+            else "Abhi koi bhi \"Ultron\" bol kar jaga sakta hai. Apni awaaz sikhane ke liye yahan dabayein"
         earStatus.setTextColor(if (trained) muted else Color.WHITE)
         earStatus.background = shape(if (trained) surfaceLight else Color.rgb(150, 60, 40), 12, if (trained) line else null)
         for (r in rows) {
@@ -1658,7 +1669,7 @@ class MainActivity : Activity() {
             r.state.setTextColor(if (ok) good else accent)
         }
         val running = JarvisService.running
-        statePill.text = if (running) "●  ON · \"Jarvis\" bolein" else "●  JARVIS OFF"
+        statePill.text = if (running) "●  ON · \"Ultron\" bolein" else "●  ULTRON OFF"
         statePill.background = shape(if (running) good else muted, 20)
         mainButton.text = if (running) "⏻  Band karein" else "⏻  Start"
     }

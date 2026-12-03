@@ -27,7 +27,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-/** Makes documents and pictures for the user and saves them in Downloads/Jarvis. */
+/** Makes documents and pictures for the user and saves them in Downloads/Ultron. */
 object FileTools {
 
     // ---------------- documents ----------------
@@ -378,13 +378,13 @@ object FileTools {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, name)
                     put(MediaStore.Downloads.MIME_TYPE, mime)
-                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/Jarvis")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/Ultron")
                 }
                 val created = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                     ?: return "Error: could not create the file."
                 ctx.contentResolver.openOutputStream(created)?.use { it.write(bytes) }
                 uri = created
-                where = "Downloads/Jarvis"
+                where = "Downloads/Ultron"
             } else {
                 val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: ctx.filesDir
                 val f = File(dir, name)

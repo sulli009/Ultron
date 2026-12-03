@@ -17,7 +17,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * A small floating checklist at the top of the screen while Jarvis does a multi-step job in other apps
+ * A small floating checklist at the top of the screen while Ultron does a multi-step job in other apps
  * (open Gemini, type the prompt, wait for the picture, save it, send it on WhatsApp):
  *
  *   Gemini image

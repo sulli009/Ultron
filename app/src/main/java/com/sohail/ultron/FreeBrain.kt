@@ -7,8 +7,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The brain of "Jarvis Free". Takes a request in the same shape ClaudeClient builds (Claude Messages format)
- * and answers it with FREE APIs, returning a Claude-shaped reply so the rest of Jarvis works unchanged.
+ * The brain of "Ultron Free". Takes a request in the same shape ClaudeClient builds (Claude Messages format)
+ * and answers it with FREE APIs, returning a Claude-shaped reply so the rest of Ultron works unchanged.
  *
  *  1. Google Gemini (free key from aistudio.google.com) - main brain: tools, photos, PDFs, web search.
  *  2. Groq (free key from console.groq.com) - backup when Gemini's free limit is used up or Gemini is down.
@@ -491,7 +491,7 @@ object FreeBrain {
                     val m = arr.getJSONObject(i)
                     val id = m.optString("id")
                     if (name == "OpenRouter") {
-                        // only free models that can use tools (Jarvis needs tools to control the phone)
+                        // only free models that can use tools (Ultron needs tools to control the phone)
                         val tools = m.optJSONArray("supported_parameters")?.toString()?.contains("tools") == true
                         if (id.endsWith(":free") && tools) id else null
                     } else id.takeIf { it.isNotBlank() }

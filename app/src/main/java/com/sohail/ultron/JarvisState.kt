@@ -1,16 +1,16 @@
 package com.sohail.ultron
 
-/** What Jarvis is doing right now, read by the animated orb on the main screen. */
+/** What Ultron is doing right now, read by the animated orb on the main screen. */
 object JarvisState {
     /** off, idle, listening, thinking or speaking */
     @Volatile
     var mode = "off"
 
-    /** Live words on the floating orb: what you are saying (as you speak) or what Jarvis is saying. */
+    /** Live words on the floating orb: what you are saying (as you speak) or what Ultron is saying. */
     @Volatile
     var caption = ""
 
-    /** What Jarvis is busy with right now (shown in the chat's "..." bubble), e.g. "Schedule bana raha hoon". */
+    /** What Ultron is busy with right now (shown in the chat's "..." bubble), e.g. "Schedule bana raha hoon". */
     @Volatile
     var progress = ""
 

@@ -41,8 +41,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Jarvis's own wake-up alarm. It rings until you press Stop. If you don't stop it within N minutes,
- * Jarvis calls the person you chose (e.g. "agar 8 baje alarm band na karun to wife ko call kar dena").
+ * Ultron's own wake-up alarm. It rings until you press Stop. If you don't stop it within N minutes,
+ * Ultron calls the person you chose (e.g. "agar 8 baje alarm band na karun to wife ko call kar dena").
  */
 object WakeAlarm {
     class Item(
@@ -98,7 +98,7 @@ object WakeAlarm {
     /** The tool: add / list / delete. */
     fun tool(c: Context, a: JSONObject): String {
         when (a.optString("action", "add").lowercase(Locale.ROOT)) {
-            "list" -> return all(c).joinToString("\n") { describe(it) }.ifBlank { "No Jarvis wake-up alarms." }
+            "list" -> return all(c).joinToString("\n") { describe(it) }.ifBlank { "No Ultron wake-up alarms." }
             "delete", "remove", "cancel" -> {
                 val id = a.optString("id").removePrefix("#").trim().toIntOrNull() ?: return "Which alarm number? Use action list."
                 val hit = get(c, id) ?: return "No alarm #$id."
@@ -129,7 +129,7 @@ object WakeAlarm {
         val item = Item(id, cal.timeInMillis, a.optString("label").trim(), callName, callNumber, after, daily)
         saveAll(c, all(c) + item)
         schedule(c, item)
-        return "Jarvis alarm set: " + describe(item) + "."
+        return "Ultron alarm set: " + describe(item) + "."
     }
 
     private fun pi(c: Context, action: String, id: Int): PendingIntent =
@@ -202,7 +202,7 @@ object WakeAlarm {
             val key = Prefs.claudeKey(c)
             val text = if (key.isBlank()) data else try {
                 ClaudeClient(key, requireService = false, model = Prefs.model(c)).simple(
-                    "You are JARVIS, the user's voice assistant. Turn these facts into a warm spoken good-morning briefing " +
+                    "You are ULTRON, the user's voice assistant. Turn these facts into a warm spoken good-morning briefing " +
                         "of 3 to 4 short sentences in Urdu script (the voice reads Urdu script). Greet the user by name if " +
                         "given, mention weather, the day's reminders/follow-ups and battery only if low. No lists, no emoji.",
                     data
@@ -243,7 +243,7 @@ object WakeAlarm {
     }
 
     fun channel(c: Context) {
-        val ch = NotificationChannel(CHANNEL, "Jarvis wake-up alarm", NotificationManager.IMPORTANCE_HIGH).apply {
+        val ch = NotificationChannel(CHANNEL, "Ultron wake-up alarm", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null)
         }
         c.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
@@ -254,7 +254,7 @@ object WakeAlarm {
     private fun notify(c: Context, text: String) {
         channel(c)
         val n = Notification.Builder(c, CHANNEL)
-            .setContentTitle("Jarvis alarm")
+            .setContentTitle("Ultron alarm")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -299,7 +299,7 @@ class AlarmRingService : Service() {
         )
         val n = Notification.Builder(this, WakeAlarm.channelId())
             .setContentTitle("⏰ Wake up!")
-            .setContentText(label.ifBlank { "Jarvis alarm" })
+            .setContentText(label.ifBlank { "Ultron alarm" })
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setCategory(Notification.CATEGORY_ALARM)
             .setFullScreenIntent(full, true)
@@ -381,7 +381,7 @@ class AlarmActivity : Activity() {
             setBackgroundColor(Color.rgb(10, 14, 26))
             setPadding((24 * d).toInt(), 0, (24 * d).toInt(), 0)
         }
-        col.addView(OrbView(this).apply { JarvisState.mode = "speaking" },
+        col.addView(ParticleOrb(this).apply { JarvisState.mode = "speaking" },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (280 * d).toInt()))
         col.addView(TextView(this).apply {
             text = SimpleDateFormat("h:mm a", Locale.US).format(Date())

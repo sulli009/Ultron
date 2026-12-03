@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 
-/** Home-screen widget: tap the orb and Jarvis starts listening for one command. */
+/** Home-screen widget: tap the orb and Ultron starts listening for one command. */
 class JarvisWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val tap = PendingIntent.getActivity(

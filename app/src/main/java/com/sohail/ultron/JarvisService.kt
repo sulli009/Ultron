@@ -27,8 +27,8 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Keeps listening for the word "Jarvis" using the phone's own speech recognizer.
- * Short clips are recognized in a loop; as soon as one contains "Jarvis", the rest of
+ * Keeps listening for the word "Ultron" using the phone's own speech recognizer.
+ * Short clips are recognized in a loop; as soon as one contains "Ultron", the rest of
  * the sentence (or a follow-up) goes to Claude.
  */
 class JarvisService : Service() {
@@ -39,31 +39,31 @@ class JarvisService : Service() {
         private const val ACTION_STOP = "com.sohail.ultron.STOP"
         private const val ACTION_TEXT = "com.sohail.ultron.TEXT"
         const val ACTION_CALL = "com.sohail.ultron.CALL"
-        /** "Jarvis se baat karein" button while Jarvis is already on: start a voice conversation now. */
+        /** "Ultron se baat karein" button while Ultron is already on: start a voice conversation now. */
         const val ACTION_TALK = "com.sohail.ultron.TALK"
-        /** The user picked up a Jarvis call: Jarvis talks first. */
+        /** The user picked up a Ultron call: Ultron talks first. */
         const val ACTION_ANSWER = "com.sohail.ultron.ANSWER"
         /** "End call" on the call screen: finish the current conversation. */
         const val ACTION_HANGUP = "com.sohail.ultron.HANGUP"
-        /** A scheduled automatic call (AutoCall): Jarvis phones someone and talks. */
+        /** A scheduled automatic call (AutoCall): Ultron phones someone and talks. */
         const val ACTION_AUTOCALL = "com.sohail.ultron.AUTOCALL"
-        const val CALL_MARK = "[JARVIS PHONE CALL]"
+        const val CALL_MARK = "[ULTRON PHONE CALL]"
         const val UR_MARK = "§UR:"
         /** Voice replies: shown in Roman Urdu, spoken in Urdu script. */
         const val VOICE_URDU = "\n[VOICE REPLY FORMAT: write your reply in Roman Urdu as usual. Then on a new line write " +
             "'§UR:' followed by the SAME reply in Urdu script (اردو حروف) for the voice; car names, numbers and English " +
             "words may stay as they are. If you reply in English, skip the §UR line.]"
-        /** On a Jarvis call every reply is in Urdu script, so the Urdu voice reads it properly (not Roman Urdu). */
+        /** On a Ultron call every reply is in Urdu script, so the Urdu voice reads it properly (not Roman Urdu). */
         const val CALL_URDU = "\n[PHONE CALL: reply ONLY in Urdu script (اردو حروف), never Roman Urdu. English words like " +
             "car names may stay in English letters. Short, natural spoken sentences.]"
 
-        /** Marker message: the user rang Jarvis (Call Jarvis button), not the other way round. */
+        /** Marker message: the user rang Ultron (Call Ultron button), not the other way round. */
         const val USER_CALLED = "__USER_CALLED__"
 
-        fun callPrompt(msg: String) = if (msg == USER_CALLED) "$CALL_MARK The user just phoned YOU (Jarvis). Pick up " +
+        fun callPrompt(msg: String) = if (msg == USER_CALLED) "$CALL_MARK The user just phoned YOU (Ultron). Pick up " +
             "like a phone call with one short warm line, e.g. 'ہیلو باس، جی فرمائیے؟', then help with whatever they say."
-        else "$CALL_MARK You (Jarvis) phoned the user and they just picked up. Reason for the " +
-            "call: $msg. Talk like a phone call: greet the user in one short line (e.g. 'Hello boss, Jarvis bol raha " +
+        else "$CALL_MARK You (Ultron) phoned the user and they just picked up. Reason for the " +
+            "call: $msg. Talk like a phone call: greet the user in one short line (e.g. 'Hello boss, Ultron bol raha " +
             "hun'), then tell them the reason clearly and briefly, then ask if they need anything else."
         private const val KEY_TEXT = "cmd"
 
@@ -83,20 +83,20 @@ class JarvisService : Service() {
     @Volatile
     private var oneShot = false
 
-    /** Set when started by picking up a Jarvis call. */
+    /** Set when started by picking up a Ultron call. */
     @Volatile
     private var answerMsg: String? = null
 
     @Volatile
     private var hangup = false
 
-    /** Automatic call waiting to be made once Jarvis has started. */
+    /** Automatic call waiting to be made once Ultron has started. */
     @Volatile
     private var pendingAutoCall = 0
 
     private val wakeWords = listOf(
-        "jarvis", "jarvas", "jervis", "javis", "jarviz", "jarbis", "jarwis",
-        "جارویس", "جاروس", "جارویز", "جاروز", "جارفس", "جارواس", "جارویش", "جاوس", "جاویس", "جارس", "جاروِس", "जार्विस", "जारविस"
+        "ultron", "altron", "ultran", "ultrone", "ultrons",
+        "الٹرون", "الٹران", "التران", "الترون", "الٹرن", "الٹروں", "उल्ट्रॉन", "अल्ट्रॉन", "उल्ट्रोन"
     )
 
     private val main = Handler(Looper.getMainLooper())
@@ -128,11 +128,11 @@ class JarvisService : Service() {
                 voice?.interrupt()
                 updateNotif("Working on it...")
             } else {
-                updateNotif("Say \"Jarvis\" to wake me")
+                updateNotif("Say \"Ultron\" to wake me")
             }
             return START_NOT_STICKY
         }
-        // "Call Jarvis" / talk button while Jarvis is already on: open a conversation right now.
+        // "Call Ultron" / talk button while Ultron is already on: open a conversation right now.
         if (intent?.action == ACTION_LIVE_OFF) {
             liveOn = false
             if (running) keepForeground()
@@ -164,7 +164,7 @@ class JarvisService : Service() {
                 voice?.interrupt()
                 return START_NOT_STICKY
             }
-            pendingAutoCall = id // Jarvis was off: start, then make the call
+            pendingAutoCall = id // Ultron was off: start, then make the call
         }
         if (intent?.action == ACTION_ANSWER && running) {
             keepForeground()
@@ -187,10 +187,10 @@ class JarvisService : Service() {
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Jarvis", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, "Ultron", NotificationManager.IMPORTANCE_LOW)
         )
         val notification = buildNotification(
-            if (oneShot) "Listening for your command…" else "Say \"Jarvis\" to wake me"
+            if (oneShot) "Listening for your command…" else "Say \"Ultron\" to wake me"
         )
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
@@ -199,7 +199,7 @@ class JarvisService : Service() {
         }
         running = true
         instance = this
-        // Keep the CPU awake while Jarvis listens, so it still hears "Jarvis" when the screen is off/locked.
+        // Keep the CPU awake while Ultron listens, so it still hears "Ultron" when the screen is off/locked.
         // (Without this the phone sleeps the CPU a few seconds after locking and the mic stops being read.)
         try {
             if (wakeLock?.isHeld != true) {
@@ -223,7 +223,7 @@ class JarvisService : Service() {
         val stopPending = PendingIntent.getService(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
         val stopAction = Notification.Action.Builder(
             Icon.createWithResource(this, android.R.drawable.ic_media_pause),
-            "Stop Jarvis",
+            "Stop Ultron",
             stopPending
         ).build()
 
@@ -237,7 +237,7 @@ class JarvisService : Service() {
         ).addRemoteInput(remote).build()
 
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("Jarvis is on")
+            .setContentTitle("Ultron is on")
             .setContentText(sub)
             .setStyle(Notification.BigTextStyle().bigText(sub))
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
@@ -276,7 +276,7 @@ class JarvisService : Service() {
         } catch (_: InterruptedException) {
             // stopping
         } catch (e: Exception) {
-            toast("Jarvis stopped: ${e.message}")
+            toast("Ultron stopped: ${e.message}")
         } finally {
             active = false
             stopSelf()
@@ -310,7 +310,7 @@ class JarvisService : Service() {
                 if (ev != null && ev.startsWith("answer:")) {
                     v.unmute()
                     conversation(v, tools, callPrompt(ev.removePrefix("answer:")), forceLive = true)
-                    updateNotif(lastReply.take(400).ifBlank { "Say \"Jarvis\" to wake me" })
+                    updateNotif(lastReply.take(400).ifBlank { "Say \"Ultron\" to wake me" })
                     continue
                 }
                 if (ev != null && ev.startsWith("autocall:")) {
@@ -340,7 +340,7 @@ class JarvisService : Service() {
                         v.unmute()
                         conversation(v, tools, "", forceLive = true)
                         if (liveOn) { Thread.sleep(500); events.offer("talk") } // Live screen still open: keep going
-                        updateNotif(lastReply.take(400).ifBlank { "Say \"Jarvis\" to wake me" })
+                        updateNotif(lastReply.take(400).ifBlank { "Say \"Ultron\" to wake me" })
                         continue
                     }
                 }
@@ -348,7 +348,7 @@ class JarvisService : Service() {
                 if (typed != null) {
                     v.unmute()
                     conversation(v, tools, typed, typed = true)
-                    updateNotif(lastReply.take(400).ifBlank { "Say \"Jarvis\" to wake me" })
+                    updateNotif(lastReply.take(400).ifBlank { "Say \"Ultron\" to wake me" })
                     continue
                 }
                 if (offline) {
@@ -357,7 +357,7 @@ class JarvisService : Service() {
                     when (d.code) {
                         WakeWord.HEARD -> {
                             if (VoiceLock.check(this, d.spk) != null) {
-                                // someone else said "Jarvis": stay quiet
+                                // someone else said "Ultron": stay quiet
                                 setDot(Color.rgb(235, 100, 100))
                                 Thread.sleep(400)
                                 setDot(Color.rgb(46, 204, 113))
@@ -367,7 +367,7 @@ class JarvisService : Service() {
                             // Locked: light the screen up (stays locked) so Google's recognizer can hear the command.
                             val screen = wakeScreenIfLocked()
                             try {
-                                // "Jarvis, ye note kar do" in one breath: do it straight away, no second listen.
+                                // "Ultron, ye note kar do" in one breath: do it straight away, no second listen.
                                 var first = ""
                                 val pcm = d.pcm
                                 if (pcm != null && pcm.size > 16000 && ownerMode() &&
@@ -380,7 +380,7 @@ class JarvisService : Service() {
                                     status.show("Thinking…", colThinking.first, colThinking.second)
                                     val said = try { VoiceNotes.transcribeCommand(applicationContext, wav(pcm)) } catch (_: Exception) { null } ?: ""
                                     first = afterWakeWord(said) ?: said.trim()
-                                    if (first.lowercase().trim(' ', '.', ',', '!') in listOf("jarvis", "")) first = ""
+                                    if (first.lowercase().trim(' ', '.', ',', '!') in listOf("ultron", "")) first = ""
                                     if (first.isNotBlank()) JarvisState.caption = first
                                 }
                                 conversation(v, tools, first, quickStart = first.isBlank())
@@ -423,17 +423,19 @@ class JarvisService : Service() {
         } catch (_: InterruptedException) {
             // service is stopping
         } catch (e: Exception) {
-            toast("Jarvis stopped: ${e.message}")
+            toast("Ultron stopped: ${e.message}")
             stopSelf()
         }
     }
 
     /**
-     * Wakes when a word STARTS WITH "Jarvis" (Google sometimes runs it into the next word with no
+     * Wakes when a word STARTS WITH "Ultron" (Google sometimes runs it into the next word with no
      * space, e.g. "jarviskholo"), but not when "jarvis" only appears buried inside an unrelated word,
      * so background speech does not trigger it by accident.
      */
-    private fun afterWakeWord(heard: String): String? {
+    private fun afterWakeWord(heard0: String): String? {
+        // Google may write the name as two words ("ultra on", "all tron"): join them back into "ultron"
+        val heard = heard0.replace(Regex("(?i)\\b(ultra\\s+on|ultra\\s+tron|all\\s+tron|al\\s+tron|ul\\s+tron)\\b"), "ultron")
         val punct = charArrayOf(' ', ',', '.', '!', '?', '،', '؟')
         val tokens = heard.trim().split(Regex("\\s+"))
         for (i in tokens.indices) {
@@ -465,8 +467,8 @@ class JarvisService : Service() {
     private fun keepForeground() {
         try {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Jarvis", NotificationManager.IMPORTANCE_LOW))
-            val n = buildNotification(lastReply.take(400).ifBlank { "Say \"Jarvis\" to wake me" })
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Ultron", NotificationManager.IMPORTANCE_LOW))
+            val n = buildNotification(lastReply.take(400).ifBlank { "Say \"Ultron\" to wake me" })
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(NOTIF_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             } else startForeground(NOTIF_ID, n)
@@ -502,7 +504,7 @@ class JarvisService : Service() {
         forceLive: Boolean = false
     ) {
         setDot(Color.rgb(255, 165, 0))
-        // Was a video / song playing when Jarvis was called? (the mic may pause it; screen share mode restarts it)
+        // Was a video / song playing when Ultron was called? (the mic may pause it; screen share mode restarts it)
         val mediaBefore = ScreenShare.mediaPlaying(this) || mediaWasPlaying
         mediaWasPlaying = false
         var lastHeard = ""
@@ -522,7 +524,7 @@ class JarvisService : Service() {
                 status.show("Listening…", colListening.first, colListening.second)
                 if (shareScreen0) ScreenShare.buzz(applicationContext)
                 heard = hear(v, 8)
-                // Nothing said after "Jarvis" (often a reel/TV saying it): go back quietly, don't ask "kya chahiye".
+                // Nothing said after "Ultron" (often a reel/TV saying it): go back quietly, don't ask "kya chahiye".
                 if (heard.isBlank()) return
             }
             if (heard.isBlank()) {
@@ -541,8 +543,8 @@ class JarvisService : Service() {
             var silent = 0
             // The talk button is a normal voice chat (full spoken answers), even while screen share is on.
             var shareScreen = ScreenShare.isOn(this) && !forceLive
-            // Continuous chat only when the user asked for it (talk button / Jarvis call). After a "Jarvis" command
-            // the mic opens again only if Jarvis asked a question, so people talking nearby don't start replies.
+            // Continuous chat only when the user asked for it (talk button / Ultron call). After a "Ultron" command
+            // the mic opens again only if Ultron asked a question, so people talking nearby don't start replies.
             val live = forceLive && !typed && !shareScreen
             hangup = false
             val onCall = firstCommand.startsWith(CALL_MARK)
@@ -566,7 +568,7 @@ class JarvisService : Service() {
                     continue
                 }
                 silent = 0
-                // "Jarvis, ..." said again inside a conversation: drop the name, keep the command.
+                // "Ultron, ..." said again inside a conversation: drop the name, keep the command.
                 val rest = if (heard.startsWith(CALL_MARK)) null else afterWakeWord(heard)
                 if (rest != null && rest.isBlank()) {
                     status.show("Listening…", colListening.first, colListening.second)
@@ -576,7 +578,7 @@ class JarvisService : Service() {
                 }
                 if (rest != null) heard = rest
                 if (isWakeUp(heard)) {
-                    // "Jarvis, wake up": Iron Man style welcome + the HUD dashboard
+                    // "Ultron, wake up": Iron Man style welcome + the HUD dashboard
                     wakeUpGreeting(v)
                     break
                 }
@@ -584,7 +586,7 @@ class JarvisService : Service() {
                     liveOn = false
                     JarvisState.caption = ""
                     status.show("Speaking…", colSpeaking.first, colSpeaking.second)
-                    v.speakAndWait(if (Prefs.language(this).startsWith("ur")) "ٹھیک ہے، جب ضرورت ہو جاروس بول دیجیے گا۔" else "Alright. Just say Jarvis when you need me.")
+                    v.speakAndWait(if (Prefs.language(this).startsWith("ur")) "ٹھیک ہے، جب ضرورت ہو جاروس بول دیجیے گا۔" else "Alright. Just say Ultron when you need me.")
                     break
                 }
                 // "screen share karo" / "screen dekho" ... "screen share band karo"
@@ -595,7 +597,7 @@ class JarvisService : Service() {
                     ScreenShare.set(applicationContext, on)
                     // Just turning it on/off: say so and keep listening.
                     if (heard.trim().split(Regex("\\s+")).size <= 6) {
-                        val msg = if (on) "Theek hai, screen share on. Jab kaam ho, Jarvis bol kar batayein." else "Theek hai, screen share band."
+                        val msg = if (on) "Theek hai, screen share on. Jab kaam ho, Ultron bol kar batayein." else "Theek hai, screen share band."
                         ChatLog.add(applicationContext, "you", heard)
                         ChatLog.add(applicationContext, "jarvis", msg)
                         JarvisState.caption = msg
@@ -636,7 +638,7 @@ class JarvisService : Service() {
                     break
                 }
                 if (reply.trim() == "..." && !typed) {
-                    // the brain says this wasn't meant for Jarvis (the user talking to someone else): stay quiet
+                    // the brain says this wasn't meant for Ultron (the user talking to someone else): stay quiet
                     ChatLog.add(applicationContext, "jarvis", "… (aap kisi aur se baat kar rahe the)")
                     if (endless && liveOn) { heard = hear(v, 15); turns++; continue }
                     break
@@ -672,7 +674,7 @@ class JarvisService : Service() {
                 }
                 if (shareScreen && !typed) {
                     // Screen share: keep listening for the next command (a buzz = speak now). Quiet for a moment =
-                    // back to waiting for "Jarvis", and the paused video / song is started again.
+                    // back to waiting for "Ultron", and the paused video / song is started again.
                     status.show("Listening…", colListening.first, colListening.second)
                     ScreenShare.buzz(applicationContext)
                     heard = hear(v, 9)
@@ -681,8 +683,8 @@ class JarvisService : Service() {
                     continue
                 }
                 if (typed) break
-                // Live chat keeps the mic open after every answer. Old way: only when Jarvis asked a question.
-                // BUG FIX: a polite "bataiye kya karna hai?" at the end also reopened the mic, so Jarvis answered
+                // Live chat keeps the mic open after every answer. Old way: only when Ultron asked a question.
+                // BUG FIX: a polite "bataiye kya karna hai?" at the end also reopened the mic, so Ultron answered
                 // people the user was talking to. Filler questions don't count as a real question.
                 val asked = reply.trimEnd().let { it.endsWith("?") || it.endsWith("؟") } && !fillerQuestion(reply)
                 if (!live && !asked) break
@@ -700,7 +702,7 @@ class JarvisService : Service() {
 
     /**
      * Live mode barge-in: speaks, while a second mic (with echo cancelling) listens. When the user's voice is
-     * clearly louder than Jarvis's own echo for about a quarter second, Jarvis stops talking and listens.
+     * clearly louder than Ultron's own echo for about a quarter second, Ultron stops talking and listens.
      */
     @android.annotation.SuppressLint("MissingPermission")
     private fun speakInterruptible(v: Voice, text: String) {
@@ -726,7 +728,7 @@ class JarvisService : Service() {
                     for (i in 0 until n) sum += buf[i].toDouble() * buf[i]
                     val rms = Math.sqrt(sum / n)
                     frames++
-                    if (frames <= 10) { echo = maxOf(echo, rms); continue } // first half second = Jarvis's own echo level
+                    if (frames <= 10) { echo = maxOf(echo, rms); continue } // first half second = Ultron's own echo level
                     echo = echo * 0.98 + rms * 0.02
                     loud = if (rms > maxOf(echo * 2.6, 1800.0)) loud + 1 else 0
                     if (loud >= 5) { v.stopSpeaking(); break }
@@ -748,14 +750,14 @@ class JarvisService : Service() {
         Prefs.voiceLock(this) && Prefs.voicePrint(this) != null && WakeWord.load(applicationContext) != null &&
             (Prefs.geminiKey(this).isNotBlank() || (BuildConfig.FREE && Prefs.claudeKey(this).isNotBlank()))
 
-    /** Jarvis's answer when someone else gives the command. */
+    /** Ultron's answer when someone else gives the command. */
     @Volatile
     private var lastRefusal = 0L
 
     @Volatile private var lastFindAsk = 0L
 
     private fun refuseStranger(@Suppress("UNUSED_PARAMETER") v: Voice) {
-        // BUG FIX: Jarvis used to SAY "Ye Sohail ki awaaz nahi hai..." out loud whenever someone else in the office
+        // BUG FIX: Ultron used to SAY "Ye Sohail ki awaaz nahi hai..." out loud whenever someone else in the office
         // spoke, which was embarrassing. Now it stays silent: a red dot only, and the reason is shown in the app.
         lastRefusal = System.currentTimeMillis()
         Prefs.setVoiceLast(this, "Kisi aur ki awaaz thi, chup raha (" +
@@ -775,7 +777,7 @@ class JarvisService : Service() {
         status.show("Thinking…", colThinking.first, colThinking.second)
         val text = try { VoiceNotes.transcribeCommand(applicationContext, wav(got.first)) } catch (_: Exception) { null }
         if (text == null) {
-            // BUG FIX: the free AI couldn't turn the voice into text (limit / network). Before, Jarvis then did
+            // BUG FIX: the free AI couldn't turn the voice into text (limit / network). Before, Ultron then did
             // nothing and the mic just opened again. Now: say so and hear the command once more with Google's
             // recognizer (it was your voice already: the voice check above passed).
             lastListenFallback = System.currentTimeMillis()
@@ -798,7 +800,7 @@ class JarvisService : Service() {
     private val events = LinkedBlockingQueue<String>()
     private var callWatcher: Any? = null
 
-    /** Notices when a phone call ends, so Jarvis can offer to take a note. */
+    /** Notices when a phone call ends, so Ultron can offer to take a note. */
     private fun watchCalls() {
         registerUnlock()
         registerBattery()
@@ -841,7 +843,7 @@ class JarvisService : Service() {
                     // Quiet: no spoken "kya baat hui?" after every call; a notification instead
                     val who = CallNotes.lastCall(applicationContext)?.first.orEmpty()
                     Daily.notify(applicationContext, "Call note", (if (who.any { it.isLetter() }) "$who se baat note karni ho to " else "Call ki baat note karni ho to ") +
-                        "bolein: \"Jarvis, call note: ...\"")
+                        "bolein: \"Ultron, call note: ...\"")
                 }
                 if (lastCallState == android.telephony.TelephonyManager.CALL_STATE_RINGING && !answered) Missed.onMissed(applicationContext)
                     .also { Thread { try { Thread.sleep(2500); Watch.onMissed(applicationContext) } catch (_: Exception) {} }.start() }
@@ -871,14 +873,14 @@ class JarvisService : Service() {
 
     private var batteryReceiver: android.content.BroadcastReceiver? = null
 
-    /** Low battery (15%, 5%) and full charge: Jarvis says it out loud and shows a notification. */
+    /** Low battery (15%, 5%) and full charge: Ultron says it out loud and shows a notification. */
     private fun registerBattery() {
         if (batteryReceiver != null) return
         val r = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 Watch.onBattery(applicationContext, i)
                 val say = PhoneCare.onBattery(applicationContext, i) ?: return
-                // Quiet: a notification only (Jarvis talking out loud by itself in the office was odd)
+                // Quiet: a notification only (Ultron talking out loud by itself in the office was odd)
                 Daily.notify(applicationContext, "Battery", say)
             }
         }
@@ -1001,7 +1003,7 @@ class JarvisService : Service() {
         if (BuildConfig.FREE) return when {
             e is java.net.UnknownHostException || e is java.net.ConnectException ||
                 e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException ->
-                "I could not reach the internet. Please check your connection, and that Jarvis is allowed to use data."
+                "I could not reach the internet. Please check your connection, and that Ultron is allowed to use data."
             msg.startsWith("API ") -> FreeBrain.friendly(msg)
             else -> "Error: ${e.javaClass.simpleName}: ${e.message ?: ""}".take(200)
         }
@@ -1015,14 +1017,14 @@ class JarvisService : Service() {
                 "My Claude API key looks wrong. It should start with sk-ant-. Please paste it again in settings."
             e is java.net.UnknownHostException || e is java.net.ConnectException ||
                 e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException ->
-                "I could not reach the internet. Please check your connection, and that Jarvis is allowed to use data."
+                "I could not reach the internet. Please check your connection, and that Ultron is allowed to use data."
             e is javax.net.ssl.SSLException -> "Secure connection failed. Check the phone's date and time."
             else -> "Error: ${e.javaClass.simpleName}: ${e.message ?: ""}".take(200)
         }
     }
 
-    // A tiny status dot (green = waiting for "Jarvis", orange = busy). Having a visible overlay
-    // is also what lets Android allow Jarvis to open other apps from the background.
+    // A tiny status dot (green = waiting for "Ultron", orange = busy). Having a visible overlay
+    // is also what lets Android allow Ultron to open other apps from the background.
     private fun showDot() {
         if (!Settings.canDrawOverlays(this)) return
         main.post {

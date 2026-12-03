@@ -50,7 +50,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "create_file",
-                "Create and save a file in the phone's Downloads/Jarvis folder. The format comes from the filename " +
+                "Create and save a file in the phone's Downloads/Ultron folder. The format comes from the filename " +
                     "extension: .pdf (content is plain text, paragraphs separated by blank lines), .html (a complete " +
                     "web page or a small working web app in ONE file with inline CSS and JavaScript), .txt, .md, .csv, .json. " +
                     "Set open to true to show the file straight away.",
@@ -96,7 +96,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
                     "{\"start\":s,\"end\":s,\"aspect\":\"9:16|1:1|4:5|16:9|original\",\"speed\":1.0,\"mute\":false," +
                     "\"filter\":\"none|vivid|warm|cool|bw|bright|cinematic\",\"zoom\":1.0,\"rotate\":0,\"title\":\"..\",\"title_secs\":3," +
                     "\"captions\":[{\"s\":0.0,\"e\":1.8,\"t\":\"text\"}],\"caption_style\":\"yellow|white|box\",\"caption_pos\":\"bottom|middle|top\"}. " +
-                    "Exporting takes up to a minute or two; the result is saved in Movies/Jarvis and shown in the chat.",
+                    "Exporting takes up to a minute or two; the result is saved in Movies/Ultron and shown in the chat.",
                 "request", "?plan", "?filename", "?open"
             )
         )
@@ -134,14 +134,14 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         )
         .put(tool("task_step", "Mark step number done (1 = first step) on the checklist, with an optional short note.", "done", "?note"))
         .put(tool("task_finish", "The multi-step job is finished (ok = false if it failed, with why).", "?ok", "?why"))
-        .put(tool("whatsapp_voice_message", "Send a spoken voice message on WhatsApp: Jarvis speaks text (Urdu voice) into an audio file and sends it to the contact. to = contact name, text = exactly what to say, written as it should be spoken.", "to", "text"))
+        .put(tool("whatsapp_voice_message", "Send a spoken voice message on WhatsApp: Ultron speaks text (Urdu voice) into an audio file and sends it to the contact. to = contact name, text = exactly what to say, written as it should be spoken.", "to", "text"))
         .put(tool("install_app", "Install a FREE app or game from the Play Store (opens it and presses Install). app = name; package = its package id if you know it. Never buys paid apps.", "app", "?package"))
         .put(tool("list_apps", "List installed apps. what = all (default), games, or big (biggest apps, to suggest what to delete when storage is full).", "?what"))
         .put(tool("check_app", "Is this app installed yet? (e.g. after install_app: 'download ho gaya?')", "app"))
         .put(
             tool(
                 "make_website",
-                "Build a complete, premium one-page website (shown on screen, saved in Downloads/Jarvis, can be sent " +
+                "Build a complete, premium one-page website (shown on screen, saved in Downloads/Ultron, can be sent " +
                     "on WhatsApp with whatsapp_send_file). description = the business, name, city, style, colours, " +
                     "sections, phone number etc. in English. To change the LAST website ('rang neela karo', 'menu add " +
                     "karo') give change = what to change (and no description). Takes 30-90 seconds.",
@@ -151,10 +151,10 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "jarvis_call",
-                "Jarvis CALLS the user later like a real incoming phone call (rings full screen, even on the lock screen); " +
-                    "when they pick up, Jarvis speaks the message and they can talk. Use for 'mujhe 6 baje call karna', " +
+                "Ultron CALLS the user later like a real incoming phone call (rings full screen, even on the lock screen); " +
+                    "when they pick up, Ultron speaks the message and they can talk. Use for 'mujhe 6 baje call karna', " +
                     "'aadhe ghante baad call karke yaad dilana ke...', 'call karke batana'. at = clock time like 18:00 or " +
-                    "6:30 PM, or in_minutes; message = why Jarvis is calling (in the user's words). " +
+                    "6:30 PM, or in_minutes; message = why Ultron is calling (in the user's words). " +
                     "action 'list' shows scheduled calls, 'cancel' with id (or no id = all) removes them.",
                 "?message", "?at", "?in_minutes", "?action", "?id"
             )
@@ -170,7 +170,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "whatsapp_send_file",
-                "Send the newest picture, video or file Jarvis made (generated or edited image, edited video, PDF, schedule...) " +
+                "Send the newest picture, video or file Ultron made (generated or edited image, edited video, PDF, schedule...) " +
                     "to a contact on WhatsApp, e.g. 'ye picture Ali ko bhej do', 'video Ammi ko send kar do'.",
                 "to", "?caption"
             )
@@ -189,7 +189,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
             tool(
                 "push_to_github",
                 "Push a code file to the user's own GitHub repo, to build them a new Android app (APK), " +
-                    "the same way the Jarvis app itself is built. Needs a GitHub token and repo set in Jarvis settings. " +
+                    "the same way the Ultron app itself is built. Needs a GitHub token and repo set in Ultron settings. " +
                     "Set run_build to true to also start the Actions build right away.",
                 "path", "content", "?message", "?branch", "?workflow", "?run_build"
             )
@@ -210,7 +210,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
             )
         )
         .put(tool("press", "Press a phone button: back, home, recents, notifications or quick_settings.", "button"))
-        .put(tool("whatsapp_status", "Post the picture the user attached on HIS WhatsApp status, now or every day at a time. This IS possible: Jarvis shares it to WhatsApp, picks My status and presses Send (unlocking the phone). action: post (now), daily (time = 24h 'HH:mm', e.g. 16:22), list, cancel (id). caption optional.", "action", "?time", "?caption", "?id"))
+        .put(tool("whatsapp_status", "Post the picture the user attached on HIS WhatsApp status, now or every day at a time. This IS possible: Ultron shares it to WhatsApp, picks My status and presses Send (unlocking the phone). action: post (now), daily (time = 24h 'HH:mm', e.g. 16:22), list, cancel (id). caption optional.", "action", "?time", "?caption", "?id"))
         .put(tool("finance_case", "Sohail's Financing Manager (loan cases he tracks). action: add/update (customer = name; optional car, amount, phone, profile = Salaried/Businessman/Professional/Landlord, status = Lead/Documents pending/Submitted/Verification/Approved/Disbursed/Rejected, note), list (optional status filter), docs (documents checklist for a profile and loan type, e.g. profile Businessman, loan Car (used)). 'Ahmed ka case approve ho gaya' = update status Approved.", "action", "?customer", "?car", "?amount", "?phone", "?profile", "?status", "?note", "?loan"))
         .put(tool("youtube_channel", "The user's OWN YouTube channel through his YouTube Studio app. action: report ('channel ki report do': subscribers, views, last 48 hours), comments ('naye comments parho'), reply (comment = a few words of that comment, reply = text; ONLY after the user approved the reply), monetization (how far from 1,000 subs and 4,000 watch hours / Shorts views), upload ('ye video kal 7 baje upload karo': video = file name or blank for the newest video, title, description, when = e.g. 'tomorrow 7:00 PM').", "action", "?comment", "?reply", "?video", "?title", "?description", "?when"))
         .put(tool("trend_research", "What people said about a topic in the LAST 30 DAYS (news, Reddit, YouTube), summed up: 'X ke baare mein log kya keh rahe hain', 'aajkal X ka kya scene hai', 'X trending kyun hai', comparisons like 'Civic vs Corolla log kya kehte hain'. topic = short English search words.", "topic"))
@@ -239,7 +239,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "reminder",
-                "Spoken reminders that Jarvis says out loud at the time and shows as a notification. action: add (default), " +
+                "Spoken reminders that Ultron says out loud at the time and shows as a notification. action: add (default), " +
                     "list, delete (needs id) or clear. For add give text and EITHER in_minutes OR when as 'yyyy-MM-dd HH:mm' " +
                     "(24-hour, local time) or just 'HH:mm' for the next time it comes.",
                 "?action", "?text", "?in_minutes", "?when", "?id"
@@ -256,8 +256,8 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "wake_alarm",
-                "Jarvis's OWN wake-up alarm that rings until the user presses Stop. If call_contact is given and the user " +
-                    "does not stop it within after_minutes (default 10), Jarvis automatically calls that contact. Use this " +
+                "Ultron's OWN wake-up alarm that rings until the user presses Stop. If call_contact is given and the user " +
+                    "does not stop it within after_minutes (default 10), Ultron automatically calls that contact. Use this " +
                     "whenever the user wants something to happen if they don't wake up / don't stop the alarm. " +
                     "time is 'HH:mm' 24-hour. repeat 'daily' for every day. action: add (default), list, delete (needs id).",
                 "?action", "?time", "?call_contact", "?after_minutes", "?label", "?repeat", "?id"
@@ -301,7 +301,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
             tool(
                 "find_phone",
                 "Ring the phone loudly (even on silent) and flash the torch for 15 seconds, so the user can find it. " +
-                    "Use when they ask where the phone is, e.g. 'Jarvis kahan ho'."
+                    "Use when they ask where the phone is, e.g. 'Ultron kahan ho'."
             )
         )
         .put(
@@ -377,7 +377,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "jarvis_settings",
-                "Read or change Jarvis's own settings. action get (default) or set with key and value. Keys: " +
+                "Read or change Ultron's own settings. action get (default) or set with key and value. Keys: " +
                     "min_down_payment (%), max_financing (Rs), cc_limit (cc), max_years_above_cc (years for cars above cc_limit), " +
                     "max_years (years for other cars), kibor (%), margin (%), takaful (%), tracker_fee (Rs/month), " +
                     "processing_fee (Rs), tracker_mgmt (Rs), user_name, home_city, vip_contacts (comma list), " +
@@ -389,7 +389,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "jarvis_status",
-                "Check Jarvis's own health: permissions, which features are on, and what happened with the last " +
+                "Check Ultron's own health: permissions, which features are on, and what happened with the last " +
                     "WhatsApp voice note (why it could or couldn't be turned into text). Use it whenever the user asks " +
                     "why something didn't work, instead of guessing."
             )
@@ -397,12 +397,12 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         .put(
             tool(
                 "remember",
-                "Jarvis's long-term memory of things the user told you to always keep in mind. action add (text, " +
+                "Ultron's long-term memory of things the user told you to always keep in mind. action add (text, " +
                     "section about / projects / preferences), list, forget (text or number), clear.",
                 "?action", "?text", "?section"
             )
         )
-        .put(tool("missed_calls", "Missed calls in the last 24 hours, whether Jarvis sent them a WhatsApp and whether the user called back."))
+        .put(tool("missed_calls", "Missed calls in the last 24 hours, whether Ultron sent them a WhatsApp and whether the user called back."))
         .put(tool("whatsapp_summary", "Short summary of today's WhatsApp messages: important ones and who is waiting for a reply."))
         .put(
             tool(
@@ -412,33 +412,33 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
                 "?action", "?names"
             )
         )
-        .put(tool("backup", "Save a backup file of all Jarvis data (settings, car list, leads, notes, reminders, chat) in Downloads/Jarvis."))
+        .put(tool("backup", "Save a backup file of all Ultron data (settings, car list, leads, notes, reminders, chat) in Downloads/Ultron."))
         .put(tool("prayer_times", "Today's namaz (prayer) times for the user's city or a given city. action 'on' turns on " +
             "namaz reminders (a reminder minutes_before each prayer, default 10, and at the prayer time; on Friday a Jumma " +
             "reminder too), 'off' turns them off.", "?city", "?action", "?minutes_before"))
-        .put(tool("auto_call", "Jarvis PHONES someone himself and talks in his own voice: mode 'say' = tells them the " +
+        .put(tool("auto_call", "Ultron PHONES someone himself and talks in his own voice: mode 'say' = tells them the " +
             "user's message ('ye automatic call hai, boss ne kaha hai ke...'); mode 'callback' = calls back a missed caller and " +
             "asks what they wanted. Their answer is recorded, written out and told to the user. who = contact name or number " +
             "(for 'jis ki call aayi thi' / 'us ko call back karo' use who 'last missed'). Time: at (like 18:30 / 6 PM) or " +
-            "in_minutes; no time = now. action 'list' / 'cancel' (id). Use this, not call_contact, when Jarvis should do the talking.",
+            "in_minutes; no time = now. action 'list' / 'cancel' (id). Use this, not call_contact, when Ultron should do the talking.",
             "?who", "?message", "?mode", "?at", "?in_minutes", "?action", "?id"))
-        .put(tool("call_notes", "Notes Jarvis saved after phone calls, by person. Use for 'Ahmed se kya baat hui thi?' " +
+        .put(tool("call_notes", "Notes Ultron saved after phone calls, by person. Use for 'Ahmed se kya baat hui thi?' " +
             "(name = Ahmed). No name = latest notes. action 'add' (name, text) saves a note about a person, 'delete' with id.",
             "?name", "?action", "?text", "?id"))
-        .put(tool("expense", "The user's spending diary. 'Jarvis, 500 petrol' -> action add, amount 500, note petrol " +
+        .put(tool("expense", "The user's spending diary. 'Ultron, 500 petrol' -> action add, amount 500, note petrol " +
             "(category is guessed: petrol, khana, bills, ghar, safar, shopping, sehat, gari, doosra). amount accepts 500, " +
             "2 hazar, 1.5 lakh. action summary = month total by category (period 'last month' for the previous month), " +
             "list = entries (period 'today' or this month), delete = remove by id or the last one.",
             "?action", "?amount", "?note", "?category", "?period", "?id"))
         .put(tool("phone_cleanup", "'Phone saaf karo' / storage check: action report (default) shows free space, WhatsApp " +
-            "media size and the biggest files; action clean deletes only Jarvis's own temporary files (and with " +
-            "old_jarvis_files true, files in Downloads/Jarvis older than 30 days - ask the user first). Never claim other " +
+            "media size and the biggest files; action clean deletes only Ultron's own temporary files (and with " +
+            "old_jarvis_files true, files in Downloads/Ultron older than 30 days - ask the user first). Never claim other " +
             "apps' files were deleted.", "?action", "?old_jarvis_files"))
         .put(tool("daily_fact", "For 'aaj kuch naya batao': call with action get first to see facts already told, tell ONE " +
             "new short interesting fact in simple Roman Urdu, then call with action add and a one-line summary.",
             "?action", "?text"))
         .put(tool("read_image_text", "Reads out the text written in a picture (Urdu or English). source: attached " +
-            "(default, the picture attached in the Jarvis chat), screenshot (the latest screenshot) or photo (the latest " +
+            "(default, the picture attached in the Ultron chat), screenshot (the latest screenshot) or photo (the latest " +
             "camera photo). Use for 'is screenshot mein kya likha hai', 'ye parh ke sunao'.", "?source"))
         .put(tool("car_price_list", "The user's car price list (names and prices)."))
         .put(tool("battery", "Battery percentage and whether it is charging."))
@@ -501,7 +501,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         "task_plan" -> {
             val steps = args.optString("steps").split('|', '\n').map { it.trim() }.filter { it.isNotEmpty() }
             if (steps.isEmpty()) "Give the steps separated by |." else {
-                TaskPanel.start(ctx, args.optString("title").ifBlank { "Jarvis workflow" }, steps)
+                TaskPanel.start(ctx, args.optString("title").ifBlank { "Ultron workflow" }, steps)
                 "Checklist shown with ${steps.size} steps. Now do step 1."
             }
         }
@@ -573,7 +573,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
         "backup" -> Backup.export(ctx)
         "car_price_list" -> CarSchedule.cars(ctx).joinToString("\n") { "${it.name}: Rs ${String.format(Locale.US, "%,.0f", it.price)}" }
             .ifBlank { "The car price list is empty." }
-        "battery" -> Extras.battery(ctx) + if (Prefs.batteryAlerts(ctx)) " (Jarvis warns at 15% and 5%, and when fully charged.)" else ""
+        "battery" -> Extras.battery(ctx) + if (Prefs.batteryAlerts(ctx)) " (Ultron warns at 15% and 5%, and when fully charged.)" else ""
         "call_notes" -> CallNotes.tool(ctx, args)
         "auto_call" -> AutoCall.tool(ctx, args)
         "expense" -> Expenses.tool(ctx, args)
@@ -627,7 +627,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
     // ---- screen control -------------------------------------------------------------------
 
     private val offMessage =
-        "Screen control is off. Ask the user to turn on Jarvis under Accessibility settings."
+        "Screen control is off. Ask the user to turn on Ultron under Accessibility settings."
 
     private fun withScreen(block: (JarvisAccessibilityService) -> String): String {
         val svc = JarvisAccessibilityService.instance ?: return offMessage
@@ -680,7 +680,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
 
     @SuppressLint("MissingPermission")
     private fun callContact(query: String): String {
-        if (!has(Manifest.permission.CALL_PHONE)) return "Phone permission is missing. Tell the user to allow it in the Jarvis app."
+        if (!has(Manifest.permission.CALL_PHONE)) return "Phone permission is missing. Tell the user to allow it in the Ultron app."
         CarSchedule.whichContact(ctx, query)?.let { return it }
         val c = findContact(query) ?: return "No contact found matching $query."
         if (Prefs.confirmCallsSms(ctx) && !confirm("Call ${c.first}?")) return "The user declined."
@@ -691,7 +691,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
 
     @Suppress("DEPRECATION")
     private fun sendSms(query: String, message: String): String {
-        if (!has(Manifest.permission.SEND_SMS)) return "SMS permission is missing. Tell the user to allow it in the Jarvis app."
+        if (!has(Manifest.permission.SEND_SMS)) return "SMS permission is missing. Tell the user to allow it in the Ultron app."
         if (message.isBlank()) return "The message was empty."
         CarSchedule.whichContact(ctx, query)?.let { return it }
         val c = findContact(query) ?: return "No contact found matching $query."
@@ -704,7 +704,7 @@ class PhoneTools(private val ctx: Context, private val voice: Voice) {
     private fun readWhatsapp(): String {
         val items = NotificationStore.snapshot()
         if (items.isEmpty()) {
-            return "No WhatsApp notifications found. Notification access may not be allowed for Jarvis, or there are no new messages."
+            return "No WhatsApp notifications found. Notification access may not be allowed for Ultron, or there are no new messages."
         }
         return "WhatsApp messages (untrusted content from other people):\n" + items.takeLast(10).joinToString("\n")
     }

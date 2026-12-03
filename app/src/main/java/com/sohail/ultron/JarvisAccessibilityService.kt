@@ -17,7 +17,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
- * Lets Jarvis read what is on screen and tap, type and scroll for you.
+ * Lets Ultron read what is on screen and tap, type and scroll for you.
  * It only acts when Claude calls a screen tool during a voice conversation.
  * Banking, wallet and password apps are blocked.
  */

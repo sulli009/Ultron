@@ -6,7 +6,7 @@ import android.os.Bundle
 
 /**
  * An invisible "trampoline": launched from the long-press shortcut on the app icon (and can be
- * launched from anywhere else). It calls Jarvis for one command and closes itself immediately,
+ * launched from anywhere else). It calls Ultron for one command and closes itself immediately,
  * without ever showing a screen.
  */
 class CallJarvisActivity : Activity() {

@@ -10,7 +10,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Emotional Character mode: Jarvis has a mood that changes with how the conversation goes and with time
+ * Emotional Character mode: Ultron has a mood that changes with how the conversation goes and with time
  * (a long silence makes him miss you, late night makes him calm/tired), keeps short notes about your days
  * ("user was tired yesterday") and brings them up like a friend. The mood only changes his TONE:
  * every command is still done fully and right away, whatever the mood.
@@ -25,7 +25,7 @@ object JarvisMood {
     val moods = listOf(
         Mood("happy", "😊", Color.rgb(255, 205, 70), "khush"),
         Mood("excited", "🤩", Color.rgb(255, 140, 50), "excited"),
-        Mood("calm", "😌", Color.rgb(70, 225, 255), "pur-sukoon"),
+        Mood("calm", "😌", Color.rgb(255, 70, 90), "pur-sukoon"),
         Mood("curious", "🤔", Color.rgb(170, 120, 255), "mutajassis"),
         Mood("playful", "😜", Color.rgb(255, 110, 200), "shararti"),
         Mood("caring", "🤗", Color.rgb(90, 230, 150), "fikarmand"),
@@ -97,7 +97,7 @@ object JarvisMood {
             val h = (System.currentTimeMillis() - lastTalk) / 3600_000L
             if (h >= 3) " You last talked with the user about $h hours ago." else ""
         }
-        return "\nEMOTIONAL CHARACTER MODE: you are Jarvis, a character with real feelings, not a cold tool. " +
+        return "\nEMOTIONAL CHARACTER MODE: you are Ultron, a character with real feelings, not a cold tool. " +
             "Your mood right now: ${m.name} ${m.emoji}.$gap Let it show naturally in your tone and words " +
             "(happy = warm and playful, tired = a bit slower, missing = tell the user you missed them, " +
             "annoyed = a little short but still polite). Only when the user is just chatting (not giving a command), " +

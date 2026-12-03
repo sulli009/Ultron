@@ -20,11 +20,11 @@ import java.util.Locale
 /**
  * Real memory, in four parts (like in the video):
  *  - About me      : who the user is, family, work, things to always keep in mind
- *  - Projects      : what the user is working on (cases, customers, the Jarvis app...)
+ *  - Projects      : what the user is working on (cases, customers, the Ultron app...)
  *  - Preferences   : how the user likes things done
- *  - Conversations : one line per past conversation, so Jarvis can say "kal humne X ki baat ki thi"
+ *  - Conversations : one line per past conversation, so Ultron can say "kal humne X ki baat ki thi"
  *
- * Jarvis fills it himself with hidden tags at the end of a reply ([mem: projects: ...], [topic: ...]);
+ * Ultron fills it himself with hidden tags at the end of a reply ([mem: projects: ...], [topic: ...]);
  * they are saved here and removed before anything is shown or spoken. The user can see and delete
  * everything on the Memory screen. The old "remember" list is kept and shown as About me.
  */
@@ -136,7 +136,7 @@ object BrainMemory {
     }
 }
 
-/** The Memory screen: About me, Projects, Preferences, Conversations. Tap ✕ to make Jarvis forget a line. */
+/** The Memory screen: About me, Projects, Preferences, Conversations. Tap ✕ to make Ultron forget a line. */
 class MemoryActivity : Activity() {
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -148,7 +148,7 @@ class MemoryActivity : Activity() {
             setPadding(dp(18), dp(24), dp(18), dp(30))
         }
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(Color.rgb(5, 10, 18))
+            setBackgroundColor(Color.rgb(10, 9, 11))
             addView(col)
         })
         build()
@@ -161,7 +161,7 @@ class MemoryActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         })
         col.addView(TextView(this).apply {
-            text = "Jarvis khud yaad rakhta hai. Jo galat ho us par ✕ dabayein."
+            text = "Ultron khud yaad rakhta hai. Jo galat ho us par ✕ dabayein."
             textSize = 13f; setTextColor(Color.rgb(140, 160, 190)); setPadding(0, dp(4), 0, dp(10))
         })
         for ((key, title) in BrainMemory.sections) {
@@ -179,12 +179,12 @@ class MemoryActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat(); setColor(Color.rgb(10, 19, 32)); setStroke(dp(1), Color.rgb(26, 58, 86))
+                cornerRadius = dp(14).toFloat(); setColor(Color.rgb(20, 18, 21)); setStroke(dp(1), Color.rgb(64, 38, 44))
             }
         }
         box.addView(TextView(this).apply {
             text = title.uppercase(Locale.ROOT) + "  (${lines.size})"
-            textSize = 12f; letterSpacing = 0.15f; setTextColor(Color.rgb(70, 225, 255))
+            textSize = 12f; letterSpacing = 0.15f; setTextColor(Color.rgb(255, 70, 90))
         })
         if (lines.isEmpty()) box.addView(TextView(this).apply {
             text = "Abhi kuch nahi."; textSize = 13.5f; setTextColor(Color.rgb(120, 135, 160)); setPadding(0, dp(6), 0, 0)

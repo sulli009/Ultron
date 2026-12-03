@@ -42,7 +42,7 @@ class OrbView(ctx: Context) : View(ctx) {
         "thinking" -> Color.rgb(190, 110, 255) to Color.rgb(100, 30, 210)
         "speaking" -> Color.rgb(255, 196, 60) to Color.rgb(230, 70, 40)
         "idle" -> if (JarvisMood.enabled(context)) JarvisMood.color(context).let { it to darker(it) }
-            else Color.rgb(80, 220, 255) to Color.rgb(20, 120, 200)
+            else Color.rgb(255, 80, 96) to Color.rgb(20, 120, 200)
         else -> Color.rgb(120, 130, 150) to Color.rgb(60, 66, 80)
     }
 
@@ -52,7 +52,7 @@ class OrbView(ctx: Context) : View(ctx) {
         "listening" -> "LISTENING"
         "thinking" -> "THINKING"
         "speaking" -> "SPEAKING"
-        "idle" -> "SAY  “JARVIS”"
+        "idle" -> "SAY  “ULTRON”"
         else -> "TAP TO START"
     }
 

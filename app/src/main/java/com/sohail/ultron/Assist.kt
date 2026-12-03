@@ -76,7 +76,7 @@ object Urgent {
     /** Loud notification + spoken alert, even though normal messages are silent. */
     fun alert(c: Context, from: String, text: String) {
         val nm = c.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("jarvis_urgent", "Jarvis urgent messages", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel("jarvis_urgent", "Ultron urgent messages", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(c, "jarvis_urgent")
             .setContentTitle("⚠️ Zaroori message: $from")
@@ -89,7 +89,7 @@ object Urgent {
         try { nm.notify(("urgent$from").hashCode(), n) } catch (_: SecurityException) {}
         ChatLog.add(c, "jarvis", "⚠️ Zaroori message — $from: $text")
         if (Prefs.jarvisCallsMe(c)) {
-            // like a real assistant: Jarvis rings you and tells you on the call
+            // like a real assistant: Ultron rings you and tells you on the call
             Watch.callFor(c, "urgent:$from", "$from ka zaroori message aaya hai: ${text.take(250)}")
             return
         }
@@ -219,7 +219,7 @@ object LeadNudge {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             val nm = c.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel("jarvis_daily", "Jarvis daily", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel("jarvis_daily", "Ultron daily", NotificationManager.IMPORTANCE_DEFAULT))
             val n = Notification.Builder(c, "jarvis_daily")
                 .setContentTitle("Follow-up: ${o.optString("name")} (3 din se koi update nahi)")
                 .setContentText(msg)
@@ -258,7 +258,7 @@ object Backup {
     private val secretKeys = setOf("claude_key", "openai_key", "gh_token", "gemini_key", "groq_key", "cerebras_key", "openrouter_key", "pin_enc", "auto_unlock")
 
     fun export(c: Context, open: String = "false"): String {
-        val root = JSONObject().put("app", "Jarvis").put("version", 1).put("made", System.currentTimeMillis())
+        val root = JSONObject().put("app", "Ultron").put("version", 1).put("made", System.currentTimeMillis())
         for (f in files) {
             val all = c.getSharedPreferences(f, Context.MODE_PRIVATE).all
             val o = JSONObject()
@@ -277,7 +277,7 @@ object Backup {
             }
             root.put(f, o)
         }
-        val name = "Jarvis-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
+        val name = "Ultron-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
         val r = FileTools.saveBytesPublic(c, name, "application/json", root.toString().toByteArray(Charsets.UTF_8), open)
         Prefs.setLastBackup(c, System.currentTimeMillis())
         return "$r (API keys are not included, for safety.)"
@@ -285,8 +285,8 @@ object Backup {
 
     /** Restores everything from a backup file (keeps the current API keys). */
     fun restore(c: Context, json: String): String {
-        val root = try { JSONObject(json) } catch (_: Exception) { return "That is not a Jarvis backup file." }
-        if (root.optString("app") != "Jarvis") return "That is not a Jarvis backup file."
+        val root = try { JSONObject(json) } catch (_: Exception) { return "That is not a Ultron backup file." }
+        if (root.optString("app") != "Ultron") return "That is not a Ultron backup file."
         var n = 0
         for (f in files) {
             val o = root.optJSONObject(f) ?: continue

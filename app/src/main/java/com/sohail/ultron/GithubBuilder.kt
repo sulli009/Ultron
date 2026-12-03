@@ -7,8 +7,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Lets Jarvis push a file into your GitHub repo and (optionally) kick off its Actions build,
- * the same way you build the Jarvis APK itself. Needs a GitHub token and repo set in Settings.
+ * Lets Ultron push a file into your GitHub repo and (optionally) kick off its Actions build,
+ * the same way you build the Ultron APK itself. Needs a GitHub token and repo set in Settings.
  */
 object GithubBuilder {
 
@@ -16,12 +16,12 @@ object GithubBuilder {
         val token = Prefs.githubToken(ctx)
         val repo = Prefs.githubRepo(ctx)
         if (token.isBlank() || repo.isBlank()) {
-            return "GitHub is not set up. Ask the user to add a GitHub token and repo (owner/name) in Jarvis settings."
+            return "GitHub is not set up. Ask the user to add a GitHub token and repo (owner/name) in Ultron settings."
         }
         val path = a.optString("path").trim().trimStart('/')
         val content = a.optString("content")
         if (path.isBlank()) return "Error: no file path given."
-        val message = a.optString("message").ifBlank { "Jarvis: update $path" }
+        val message = a.optString("message").ifBlank { "Ultron: update $path" }
 
         return try {
             val sha = currentSha(repo, path, token)

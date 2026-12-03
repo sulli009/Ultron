@@ -38,7 +38,7 @@ private fun fmt(t: Long, p: String = "d MMM, h:mm a") = SimpleDateFormat(p, Loca
 
 // ============================================================================ 2. call notes per person
 
-/** After a call Jarvis asks "kya baat hui?" and saves the answer under that person's name. */
+/** After a call Ultron asks "kya baat hui?" and saves the answer under that person's name. */
 object CallNotes {
     /** Name (or number) and number of the call that just ended, from the call log. */
     fun lastCall(c: Context): Pair<String, String>? {
@@ -200,7 +200,7 @@ object Expenses {
 object PhoneCare {
     private fun sp(c: Context) = c.getSharedPreferences("jarvis_battery", Context.MODE_PRIVATE)
 
-    /** Called on every battery change while Jarvis runs. Returns a sentence to say, or null. */
+    /** Called on every battery change while Ultron runs. Returns a sentence to say, or null. */
     fun onBattery(c: Context, i: Intent): String? {
         if (!Prefs.batteryAlerts(c)) return null
         val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -248,7 +248,7 @@ object PhoneCare {
         return freed
     }
 
-    /** Tool "phone_cleanup": report (default) or clean (only Jarvis's own temp files + optional old Jarvis files). */
+    /** Tool "phone_cleanup": report (default) or clean (only Ultron's own temp files + optional old Ultron files). */
     fun tool(c: Context, a: JSONObject): String {
         val root = Environment.getExternalStorageDirectory()
         val action = a.optString("action", "report").lowercase(Locale.ROOT)
@@ -257,10 +257,10 @@ object PhoneCare {
             freed += deleteOld(c.cacheDir, System.currentTimeMillis() - 3600_000L) // keep the newest attachments
             c.externalCacheDir?.let { freed += deleteOld(it, System.currentTimeMillis()) }
             if (a.optBoolean("old_jarvis_files")) {
-                val jf = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Jarvis")
+                val jf = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Ultron")
                 freed += deleteOld(jf, System.currentTimeMillis() - 30L * 24 * 3600_000)
             }
-            return "Cleaned Jarvis's temporary files: ${mb(freed)} freed. (Other apps' files were not touched; " +
+            return "Cleaned Ultron's temporary files: ${mb(freed)} freed. (Other apps' files were not touched; " +
                 "WhatsApp media and big files must be deleted by the user after checking.)"
         }
         val st = StatFs(root.path)
@@ -278,7 +278,7 @@ object PhoneCare {
             val f = Environment.getExternalStoragePublicDirectory(d)
             sb.append("$d: ${mb(size(f))}\n")
         }
-        sb.append("Jarvis temp files: ${mb(size(c.cacheDir) + (c.externalCacheDir?.let { size(it) } ?: 0L))}\n")
+        sb.append("Ultron temp files: ${mb(size(c.cacheDir) + (c.externalCacheDir?.let { size(it) } ?: 0L))}\n")
         val big = mutableListOf<File>()
         fun scan(f: File, depth: Int) {
             if (depth > 6 || f.name.startsWith(".") && depth > 0) return
@@ -294,7 +294,7 @@ object PhoneCare {
                 sb.append("  - ${it.path.removePrefix(root.path + "/")}: ${mb(it.length())}\n")
             }
         }
-        sb.append("Tip: say 'saaf kar do' to clear Jarvis's temp files. Also clear app caches from Settings > Storage.")
+        sb.append("Tip: say 'saaf kar do' to clear Ultron's temp files. Also clear app caches from Settings > Storage.")
         return sb.toString()
     }
 }
@@ -360,7 +360,7 @@ object ImageReader {
         if (f == null || !f.exists()) return when {
             src.startsWith("screen") -> "No screenshot found (all files access may be off)."
             src.startsWith("photo") -> "No photo found in the camera folder (all files access may be off)."
-            else -> "No picture is attached. Ask the user to attach the picture in the Jarvis chat, or say 'screenshot'."
+            else -> "No picture is attached. Ask the user to attach the picture in the Ultron chat, or say 'screenshot'."
         }
         val key = Prefs.geminiKey(c).ifBlank { if (BuildConfig.FREE) Prefs.claudeKey(c) else "" }
         if (key.isBlank()) return "Reading text from pictures needs the free Gemini key in Settings."

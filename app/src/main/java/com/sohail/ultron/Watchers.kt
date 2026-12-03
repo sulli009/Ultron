@@ -12,12 +12,12 @@ import java.io.File
 import java.util.Locale
 
 /**
- * "Jarvis calls you with a problem": watches for things that matter and RINGS you (Jarvis call) instead of a
+ * "Ultron calls you with a problem": watches for things that matter and RINGS you (Ultron call) instead of a
  * quiet notification:
  *  - an urgent WhatsApp ("accident", "jaldi call karo"...) or a message from a VIP contact
  *  - 2+ missed calls from the same number within 30 minutes
  *  - battery at 15% or less and not charging
- * Each reason calls at most once every 15 minutes. Setting "Jarvis calls me for important things".
+ * Each reason calls at most once every 15 minutes. Setting "Ultron calls me for important things".
  */
 object Watch {
     private val last = HashMap<String, Long>()
@@ -132,7 +132,7 @@ object AppStore {
                     "(use list_apps or check_app). If it was the wrong app, the user can cancel it there."
             }
             val paid = find(root) { n -> (n.text ?: "").toString().matches(Regex(".*(Rs|PKR|\\$)\\s?[0-9].*")) }
-            if (paid != null && pkg.isNotEmpty()) return "'$q' is a PAID app. Jarvis never buys apps; the user must decide."
+            if (paid != null && pkg.isNotEmpty()) return "'$q' is a PAID app. Ultron never buys apps; the user must decide."
         }
         return "The Play Store is open for '$q', but I couldn't find an Install button (maybe the search shows a list: " +
             "use read_screen/tap to pick the right app, then tap Install)."

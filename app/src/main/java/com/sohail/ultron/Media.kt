@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Pictures and videos in the chat:
- *  - files Jarvis makes (edited photo, edited video, images...) are collected here while a request runs,
+ *  - files Ultron makes (edited photo, edited video, images...) are collected here while a request runs,
  *    so the chat can show them as real previews you can tap to open or long-press to share;
  *  - small thumbnails are kept privately so old chat bubbles still show the picture.
  */
@@ -28,7 +28,7 @@ object Media {
         last = Out(uri.toString(), mime, name)
     }
 
-    /** The newest file Jarvis made (kept across requests), so "isko Ali ko bhej do" can send it later. */
+    /** The newest file Ultron made (kept across requests), so "isko Ali ko bhej do" can send it later. */
     @Volatile
     var last: Out? = null
 
@@ -40,7 +40,7 @@ object Media {
     @Synchronized
     fun take(): List<Out> = ArrayList(outputs).also { outputs.clear() }
 
-    /** Puts a file Jarvis made (edited photo / video ...) into the chat as a preview bubble. */
+    /** Puts a file Ultron made (edited photo / video ...) into the chat as a preview bubble. */
     fun logToChat(ctx: Context, m: Out) {
         val visual = m.mime.startsWith("image/") || m.mime.startsWith("video/")
         val th = if (visual) thumb(ctx, Uri.parse(m.uri), m.mime) else null

@@ -14,11 +14,11 @@ import java.io.ByteArrayOutputStream
 
 /**
  * "Gemini se anime image bana ke Dad ko WhatsApp kar do" in one command, like in the reel:
- * Jarvis opens the real Gemini app, types the prompt, waits for the picture, saves it, copies it into
- * Downloads/Jarvis (so it shows in the chat) and, if asked, sends it on WhatsApp. Totally free: it uses
+ * Ultron opens the real Gemini app, types the prompt, waits for the picture, saves it, copies it into
+ * Downloads/Ultron (so it shows in the chat) and, if asked, sends it on WhatsApp. Totally free: it uses
  * the user's own Gemini app, no API key. A checklist floats on top while it works (TaskPanel).
  *
- * Needs Jarvis screen control (accessibility) on. Returns null when this route can't even start
+ * Needs Ultron screen control (accessibility) on. Returns null when this route can't even start
  * (no Gemini app / no screen control) so the caller can use the free background service instead.
  */
 object GeminiApp {
@@ -218,7 +218,7 @@ object GeminiApp {
         return best
     }
 
-    /** Cuts [r] out of a fresh screenshot (with Jarvis's own overlays hidden) as JPEG bytes. */
+    /** Cuts [r] out of a fresh screenshot (with Ultron's own overlays hidden) as JPEG bytes. */
     private fun cut(svc: JarvisAccessibilityService, r: Rect): ByteArray? {
         TaskPanel.hideOverlaysForCapture(true)
         val shot = try { svc.screenshotBitmap() } finally { TaskPanel.hideOverlaysForCapture(false) }
@@ -231,7 +231,7 @@ object GeminiApp {
         return bos.toByteArray()
     }
 
-    /** The newest gallery picture added since [sinceSec] that Jarvis didn't make itself. */
+    /** The newest gallery picture added since [sinceSec] that Ultron didn't make itself. */
     private fun newestImageSince(ctx: Context, sinceSec: Long): Pair<ByteArray, String>? = try {
         val proj = mutableListOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.MIME_TYPE)
         if (Build.VERSION.SDK_INT >= 29) proj.add(MediaStore.Images.Media.RELATIVE_PATH)
@@ -243,7 +243,7 @@ object GeminiApp {
             var found: Pair<ByteArray, String>? = null
             while (found == null && c.moveToNext()) {
                 val path = if (Build.VERSION.SDK_INT >= 29) c.getString(2) ?: "" else ""
-                if (path.contains("Jarvis", true) || path.contains("Screenshot", true)) continue
+                if (path.contains("Ultron", true) || path.contains("Screenshot", true)) continue
                 val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0))
                 val b = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 if (b != null && b.size > 5000) found = b to (c.getString(1) ?: "image/jpeg")

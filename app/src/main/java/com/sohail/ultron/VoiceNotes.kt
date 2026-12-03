@@ -308,8 +308,8 @@ object VoiceNotes {
     // ------------------------------------------------------------------ Google Gemini (free key, optional)
 
     /**
-     * "Jarvis, ye note kar do" said in one breath: turns the words recorded right after "Jarvis" (WAV) into text
-     * with the free Gemini key. Null if there is no key or it failed (then Jarvis just listens again).
+     * "Ultron, ye note kar do" said in one breath: turns the words recorded right after "Ultron" (WAV) into text
+     * with the free Gemini key. Null if there is no key or it failed (then Ultron just listens again).
      */
     fun transcribeCommand(ctx: Context, wav: ByteArray): String? {
         val key = Prefs.geminiKey(ctx).ifBlank { if (BuildConfig.FREE) Prefs.claudeKey(ctx) else "" }
@@ -318,9 +318,9 @@ object VoiceNotes {
         f.writeBytes(wav)
         return gemini(
             key, f, ArrayList(), "audio/wav",
-            "This is a short spoken command to a phone assistant called Jarvis, usually Urdu mixed with English. " +
-                "Transcribe exactly what was said, in Roman letters (Urdu in English letters), including the word Jarvis " +
-                "if it was said. If nothing clear was said after 'Jarvis', output just: Jarvis. Output only the transcript."
+            "This is a short spoken command to a phone assistant called Ultron, usually Urdu mixed with English. " +
+                "Transcribe exactly what was said, in Roman letters (Urdu in English letters), including the word Ultron " +
+                "if it was said. If nothing clear was said after 'Ultron', output just: Ultron. Output only the transcript."
         )
     }
 
@@ -379,7 +379,7 @@ object VoiceNotes {
 
     /**
      * Asks Google which models this key can use right now and picks the "flash" text models, newest first,
-     * so Jarvis keeps working when Google renames models. Falls back to known names.
+     * so Ultron keeps working when Google renames models. Falls back to known names.
      */
     private fun geminiModels(key: String, log: MutableList<String>): List<String> {
         cachedModels?.let { return it }
