@@ -19,6 +19,21 @@ object ChatLog {
         put(c, JSONObject().put("w", who).put("t", text.take(2000)))
     }
 
+    /** Replaces the text of the user's latest line (the exact Roman Urdu copy of what they said arrives later). */
+    @Synchronized
+    fun replaceLastYou(c: Context, text: String) {
+        if (text.isBlank()) return
+        val arr = load(c)
+        for (i in arr.length() - 1 downTo maxOf(0, arr.length() - 4)) {
+            val o = arr.getJSONObject(i)
+            if (o.optString("w") == "you" && !o.has("f") && !o.has("th")) {
+                o.put("t", text.take(2000))
+                sp(c).edit().putString("log", arr.toString()).apply()
+                return
+            }
+        }
+    }
+
     /** A picture or video in the chat (the user's attachment, or a file Ultron made). */
     @Synchronized
     fun addMedia(c: Context, who: String, text: String, uri: String?, mime: String, thumb: String?) {

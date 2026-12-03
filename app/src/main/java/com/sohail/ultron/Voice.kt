@@ -58,8 +58,10 @@ class Voice(private val ctx: Context) {
         }
     }
 
-    fun speakAndWait(text: String) {
-        if (text.isBlank()) return
+    fun speakAndWait(text0: String) {
+        if (text0.isBlank()) return
+        // Roman Urdu is always spoken as clear Urdu (Urdu script for the Urdu voice), never read out letter by letter.
+        val text = UrduSpeech.forVoice(text0)
         unmute()
         // ElevenLabs voice first; if it can't (no key/internet/credits) the phone voice below speaks.
         if (ElevenVoice.usable(ctx) && ElevenVoice.speakAndWait(ctx, text)) return
@@ -204,7 +206,7 @@ class Voice(private val ctx: Context) {
                     result[0] = results
                         ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull() ?: ""
-                    if (showWords && result[0].isNotBlank()) JarvisState.caption = result[0]
+                    if (showWords && result[0].isNotBlank()) JarvisState.caption = UrduSpeech.toRoman(result[0])
                     done.countDown()
                 }
 
@@ -228,7 +230,7 @@ class Voice(private val ctx: Context) {
                     // Words appear on the orb while you are still speaking.
                     val t = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                     if (!t.isNullOrBlank()) partial[0] = t
-                    if (showWords && !t.isNullOrBlank()) JarvisState.caption = t
+                    if (showWords && !t.isNullOrBlank()) JarvisState.caption = UrduSpeech.toRoman(t)
                 }
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })

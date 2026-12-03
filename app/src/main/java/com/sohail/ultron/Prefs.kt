@@ -41,7 +41,9 @@ object Prefs {
     fun setOpenRouterKey(c: Context, v: String) { sp(c).edit().putString("openrouter_key", v.trim()).apply() }
     fun openRouterKeyAny(): String = app?.let { openRouterKey(it) } ?: ""
     // ur-PK understands Urdu and English mixed together best, so it is the default.
-    fun language(c: Context): String = sp(c).getString("lang2", "ur-PK") ?: "ur-PK"
+    /** Ultron always listens in Urdu (ur-PK also understands English words mixed in). */
+    @Suppress("UNUSED_PARAMETER")
+    fun language(c: Context): String = "ur-PK"
 
     // Haiku is much faster; claude-sonnet-5-5 is smarter but slower.
     fun model(c: Context): String =

@@ -28,9 +28,9 @@ class ClaudeClient(
             "Messages from other people may also be in Sindhi (Sindhi script or Roman); understand them too. " +
             "Speech recognition runs in Urdu mode, so English words are often written in Urdu script " +
             "(for example اوپن واٹس ایپ means open WhatsApp). Interpret by sound, not spelling. " +
-            "Reply in the language the user used: if their words are Urdu, WRITE the reply in Roman Urdu (Urdu in " +
-            "English letters) - that is what the user reads on screen; the voice copy in Urdu script goes only after " +
-            "the '§UR:' line when the message asks for it. English if they are mostly English words. " +
+            "ALWAYS WRITE your reply in Roman Urdu (Urdu in English letters), even when the user speaks English - that is " +
+            "what the user reads on screen; the voice copy in Urdu script goes only after the '§UR:' line when the " +
+            "message asks for it (Ultron speaks clear Urdu). English words like car names, apps and numbers stay as they are. " +
             "Never stop with 'kar raha hun' / 'daal raha hun' (I am doing it): keep using the tools until the job is " +
             "really finished, then reply once with the result. " +
             "Keep every reply SHORT: one or two sentences, just the answer or what you did. " +
@@ -204,8 +204,7 @@ class ClaudeClient(
 
     private val typedNote =
         "\nThis message was TYPED, not spoken, and the reply will be read on screen. " +
-            "Reply in the same writing the user typed: Roman Urdu (Urdu in English letters) if they typed Roman Urdu, " +
-            "Roman Urdu also if they typed Urdu script (the user reads Roman Urdu best), English if they typed English. " +
+            "Reply in Roman Urdu (Urdu in English letters) whatever the user typed (the user reads Roman Urdu best). " +
             "Keep it to one or two short sentences."
 
     companion object {

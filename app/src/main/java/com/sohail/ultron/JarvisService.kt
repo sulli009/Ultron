@@ -598,7 +598,7 @@ class JarvisService : Service() {
                     // Just turning it on/off: say so and keep listening.
                     if (heard.trim().split(Regex("\\s+")).size <= 6) {
                         val msg = if (on) "Theek hai, screen share on. Jab kaam ho, Ultron bol kar batayein." else "Theek hai, screen share band."
-                        ChatLog.add(applicationContext, "you", heard)
+                        ChatLog.add(applicationContext, "you", UrduSpeech.toRoman(heard))
                         ChatLog.add(applicationContext, "jarvis", msg)
                         JarvisState.caption = msg
                         status.show("Speaking…", colSpeaking.first, colSpeaking.second)
@@ -610,7 +610,8 @@ class JarvisService : Service() {
                     }
                 }
                 if (!heard.startsWith(CALL_MARK)) {
-                    ChatLog.add(applicationContext, "you", heard)
+                    // Heard in Urdu, shown in Roman Urdu (Claude's exact Roman copy replaces this quick one below)
+                    ChatLog.add(applicationContext, "you", UrduSpeech.toRoman(heard))
                     BrainMemory.noteUserSaid(applicationContext, heard)
                 }
                 lastHeard = heard
@@ -620,6 +621,7 @@ class JarvisService : Service() {
                     (if (shareScreen) ScreenShare.NOTE else "") +
                     (if (onCall && Voice.urduVoice) CALL_URDU else "") +
                     (if (!onCall && Voice.urduVoice) VOICE_URDU else "") +
+                    (if (!onCall && !heard.startsWith(CALL_MARK) && UrduSpeech.hasUrdu(heard)) UrduSpeech.YOU_NOTE else "") +
                     (if (live) "\n[Live voice conversation: the mic opens again after you speak, so talk naturally like a friend and you may ask a follow-up question.]" else "")
                 Media.begin()
                 // Saathi's instant commands first (torch, call, alarm, schedule...): only when the code is fully sure.
@@ -649,6 +651,11 @@ class JarvisService : Service() {
                     break
                     }
                 }
+                // Claude's exact Roman Urdu copy of what the user said: show that in the chat instead of the quick one.
+                UrduSpeech.takeYou(reply).let { (you, rest) ->
+                    if (you != null) { ChatLog.replaceLastYou(applicationContext, you); JarvisState.caption = you }
+                    reply = rest
+                }
                 if (reply.trim() == "..." && !typed) {
                     // the brain says this wasn't meant for Ultron (the user talking to someone else): stay quiet
                     ChatLog.add(applicationContext, "jarvis", "… (aap kisi aur se baat kar rahe the)")
@@ -662,13 +669,8 @@ class JarvisService : Service() {
                         ". Dobara kahiye."
                 }
                 // Written in Roman Urdu (screen), spoken in Urdu script (so the Urdu voice sounds right).
-                var spoken = reply
-                val mark = reply.indexOf(UR_MARK)
-                if (mark >= 0) {
-                    spoken = reply.substring(mark + UR_MARK.length).trim()
-                    reply = reply.substring(0, mark).trim().ifBlank { spoken }
-                    if (spoken.isBlank()) spoken = reply
-                }
+                val (shownText, spoken) = UrduSpeech.split(reply)
+                reply = shownText
                 lastReply = reply
                 convUsed = System.currentTimeMillis()
                 ChatLog.add(applicationContext, "jarvis", reply)

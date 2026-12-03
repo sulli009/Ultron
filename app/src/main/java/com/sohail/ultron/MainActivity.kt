@@ -639,8 +639,11 @@ class MainActivity : Activity() {
             openRouterField = field { setText(Prefs.openRouterKey(this@MainActivity)); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
             settings.addView(openRouterField, spaced(top = 6))
         }
-        settings.addView(small("Speech language: ur-PK = Urdu + English together, en-US = English only"), spaced(top = 14))
-        language = field { setText(Prefs.language(this@MainActivity)) }
+        settings.addView(small("Zabaan: Ultron hamesha Urdu mein sunta hai (English alfaaz bhi samajhta hai), Roman Urdu mein likhta hai aur saaf Urdu mein bolta hai."), spaced(top = 14))
+        settings.addView(small(if (Voice.urduVoice) "Urdu awaaz: mojood ✅"
+            else "Urdu awaaz: phone mein nahi mili ❌  Saaf Urdu ke liye: Settings → Text-to-speech → Google → Install voice data → Urdu (Pakistan)."), spaced(top = 4))
+        language = field { setText("ur-PK") }
+        language.visibility = View.GONE
         settings.addView(language, spaced(top = 6))
         settings.addView(small(if (BuildConfig.FREE) "Brain: chosen automatically (newest free Gemini Flash, then Groq)" else "Brain: claude-haiku-5-5 = fast, claude-sonnet-5-5 = smarter but slower"), spaced(top = 14))
         modelField = field { setText(Prefs.model(this@MainActivity)) }

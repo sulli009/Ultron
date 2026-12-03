@@ -11,8 +11,8 @@ android {
         applicationId = "com.sohail.ultron"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         // Ultron = paid only (Claude API). FREE stays false so the old free-brain code paths never run.
         buildConfigField("boolean", "FREE", "false")
         manifestPlaceholders["appLabel"] = "Ultron"

@@ -7,7 +7,7 @@ import java.util.Locale
  * Pehle aam alfaaz ki lughat, phir harf-ba-harf andaza. Mukammal nahi, lekin sunne mein theek.
  */
 object RomanUrdu {
-    private val dict = mapOf(
+    internal val dict = mapOf(
         "main" to "میں", "mein" to "میں", "me" to "میں", "mai" to "میں", "hoon" to "ہوں", "hun" to "ہوں", "hu" to "ہوں",
         "hai" to "ہے", "he" to "ہے", "hain" to "ہیں", "ho" to "ہو", "tha" to "تھا", "thi" to "تھی", "the" to "تھے",
         "aap" to "آپ", "ap" to "آپ", "tum" to "تم", "hum" to "ہم", "wo" to "وہ", "woh" to "وہ", "ye" to "یہ", "yeh" to "یہ",
